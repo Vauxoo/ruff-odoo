@@ -1075,6 +1075,7 @@ mod tests {
         	m2m-relation-is-label (ODW9501),
         	deprecated-osv-expression (ODW9502),
         	duplicate-field-declaration (ODW9503),
+        	new-id-in-domain (ODW9504),
         	scalar-in-domain (ODW9505),
         	test-file-not-imported (ODW9508),
         	tests-folder-without-tests (ODW9509),
