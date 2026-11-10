@@ -544,12 +544,6 @@ mod tests {
     fn new_id_in_domain_suppressed_before_odoo_19() -> Result<()> {
         let diagnostics = test_path(
             Path::new("odoo/new_id_in_domain.py"),
-    /// The relative date syntax is Odoo 19.0.
-    #[test]
-    fn absolute_date_in_domain_suppressed_before_odoo_19() -> Result<()> {
-        let snapshot = "absolute_date_in_domain_suppressed_before_odoo_19".to_string();
-        let diagnostics = test_path(
-            Path::new("odoo/absolute_date_in_domain.py"),
             &LinterSettings {
                 odoo: super::settings::Settings {
                     odoo_version: Some(super::settings::OdooVersion::new(18, 0)),
@@ -575,6 +569,20 @@ mod tests {
             },
         )?;
         assert!(!diagnostics.is_empty());
+        Ok(())
+    }
+
+    /// The relative date syntax is Odoo 19.0.
+    #[test]
+    fn absolute_date_in_domain_suppressed_before_odoo_19() -> Result<()> {
+        let snapshot = "absolute_date_in_domain_suppressed_before_odoo_19".to_string();
+        let diagnostics = test_path(
+            Path::new("odoo/absolute_date_in_domain.py"),
+            &LinterSettings {
+                odoo: super::settings::Settings {
+                    odoo_version: Some(super::settings::OdooVersion::new(18, 0)),
+                    ..super::settings::Settings::default()
+                },
                 ..LinterSettings::for_rule(Rule::AbsoluteDateInDomain)
             },
         )?;
