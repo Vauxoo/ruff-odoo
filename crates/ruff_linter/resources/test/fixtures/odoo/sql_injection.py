@@ -1,6 +1,8 @@
 import psycopg2
 from psycopg2 import sql
 
+from odoo.tools import SQL
+
 
 class TestModel:
     def injection_binop(self, cr, name, operator):
@@ -66,3 +68,90 @@ def post_init_hook(env):
     env.cr.execute("UPDATE res_partner SET active = %s" % env.context.get("active"))
     # Not flagged: the value goes in as a parameter.
     env.cr.execute("UPDATE res_partner SET active = %s", (True,))
+
+
+class NestedVariables:
+    def injection_nested_fstrings(self, request, where_sql, sortby, where_param):
+        # Flagged: the SQL is assembled in variables through nested f-strings and only
+        # reaches `execute` by name, together with query parameters.
+        where_clause = where_sql.code
+        extra_where_clause = ""
+        table_subquery = f"""
+        WITH sale_order AS (SELECT sale_order.* FROM sale_order WHERE {where_clause})
+        """
+        count_query = f"""
+        {table_subquery}
+        SELECT COUNT(*) FROM sale_order {extra_where_clause}
+        """
+        request.env.cr.execute(count_query, tuple(where_param))
+
+    def injection_single_intermediate_variable(self, cr, where_sql, params):
+        # Flagged: one intermediate variable between the untrusted value and `execute`.
+        where_clause = where_sql.code
+        query = f"SELECT id FROM sale_order WHERE {where_clause}"
+        cr.execute(query, params)
+
+    def injection_parameter_in_nested_variable(self, cr, sortby):
+        # Flagged: `sortby` is a parameter of the method, so it is untrusted.
+        order = f"ORDER BY {sortby}"
+        query = f"SELECT id FROM sale_order {order}"
+        cr.execute(query)
+
+    def injection_inline_with_parameters(self, cr, name, params):
+        # Flagged: interpolating the query is no safer because parameters follow.
+        cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}' AND id IN %s", params)
+
+    def injection_augmented_assignment(self, cr, condition):
+        # Flagged: the query is extended with an untrusted value.
+        query = "SELECT id FROM sale_order WHERE active"
+        query += " AND " + condition
+        cr.execute(query)
+
+    def injection_reassigned(self, cr, name):
+        # Flagged: one of the assignments interpolates an untrusted value.
+        extra = ""
+        if name:
+            extra = f"AND name = '{name}'"
+        cr.execute(f"SELECT id FROM res_partner WHERE active {extra}")
+
+    def no_injection_constant_chain(self, cr, params):
+        # Not flagged: every variable in the chain holds constant text.
+        extra_where_clause = ""
+        if params:
+            extra_where_clause = "WHERE sale_order.name ILIKE %s"
+        table_subquery = "WITH sale_order AS (SELECT * FROM sale_order)"
+        count_query = f"""
+        {table_subquery}
+        SELECT COUNT(*) FROM sale_order {extra_where_clause}
+        """
+        cr.execute(count_query, params)
+
+    def no_injection_constant_variable(self, cr, params):
+        # Not flagged: single intermediate variable holding a constant.
+        columns = "id, name"
+        query = "SELECT %s FROM res_partner" % columns
+        cr.execute(query, params)
+
+    def no_injection_private_in_chain(self, cr, params):
+        # Not flagged: private attributes are allowed along the chain too.
+        table = self._table
+        query = f"SELECT id FROM {table} WHERE id IN %s"
+        cr.execute(query, params)
+
+    def no_injection_parameters_with_placeholders(self, cr, ids):
+        # Not flagged: placeholders bound by the driver.
+        query = "SELECT id FROM res_partner WHERE id IN %s"
+        cr.execute(query, (tuple(ids),))
+
+    def no_injection_odoo_sql(self, cr, name):
+        # Not flagged: `odoo.tools.SQL` escapes its own parameters.
+        condition = SQL("name = %s", name)
+        query = SQL("SELECT id FROM res_partner WHERE %s", condition)
+        cr.execute(query)
+        cr.execute(SQL("SELECT id FROM res_partner WHERE name = %s", name))
+
+    def no_injection_psycopg2_in_chain(self, cr, params):
+        # Not flagged: `psycopg2.sql` objects interpolated through variables.
+        table = sql.Identifier(self._table)
+        query = sql.SQL("SELECT id FROM {}").format(table)
+        cr.execute(query, params)
