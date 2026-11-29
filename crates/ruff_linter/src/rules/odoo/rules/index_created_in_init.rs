@@ -38,6 +38,7 @@ use crate::rules::odoo::settings::OdooVersion;
 /// - indexes created outside a model, such as in a `post_init_hook`.
 ///
 /// ## Example
+///
 /// ```python
 /// from odoo import models, tools
 ///
@@ -48,11 +49,16 @@ use crate::rules::odoo::settings::OdooVersion;
 ///     def init(self):
 ///         super().init()
 ///         tools.create_index(
-///             self.env.cr, "res_partner_ref_idx", self._table, ["ref"], where="ref IS NOT NULL"
+///             self.env.cr,
+///             "res_partner_ref_idx",
+///             self._table,
+///             ["ref"],
+///             where="ref IS NOT NULL",
 ///         )
 /// ```
 ///
 /// Use instead:
+///
 /// ```python
 /// from odoo import models
 ///
@@ -62,6 +68,135 @@ use crate::rules::odoo::settings::OdooVersion;
 ///
 ///     _ref_idx = models.Index("(ref) WHERE ref IS NOT NULL")
 /// ```
+///
+/// ## How to migrate each form
+///
+/// The name of the attribute is the name of the index without the table:
+/// `_ref_idx` on `res.partner` creates `res_partner_ref_idx`. Keep the old index name
+/// whenever it already starts with the table name, and Odoo adopts the index that is
+/// already in the database instead of rebuilding it.
+///
+/// Columns, in `tools.create_index`:
+///
+/// ```python
+/// tools.create_index(
+///     self.env.cr,
+///     "sale_order_user_id_index",
+///     self._table,
+///     ["user_id", "date_order"],
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _user_id_index = models.Index("(user_id, date_order)")
+/// ```
+///
+/// Sort order, in `tools.create_index`:
+///
+/// ```python
+/// create_index(
+///     self.env.cr,
+///     "account_move_line_partner_donation_date_idx",
+///     "account_move_line",
+///     ["partner_id", "donation_date desc"],
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _partner_donation_date_idx = models.Index("(partner_id, donation_date desc)")
+/// ```
+///
+/// An access method, in `tools.create_index`, goes in front of the columns:
+///
+/// ```python
+/// tools.create_index(
+///     self.env.cr,
+///     "res_partner_ref_gin_index",
+///     self._table,
+///     ["ref gin_trgm_ops"],
+///     method="gin",
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _ref_gin_index = models.Index("USING gin (ref gin_trgm_ops)")
+/// ```
+///
+/// A plain `CREATE INDEX`, with a `WHERE` clause:
+///
+/// ```python
+/// self.env.cr.execute(
+///     """
+///     CREATE INDEX IF NOT EXISTS website_sale_campaign_image_published_index
+///     ON website_sale_campaign_image (publish_for)
+///     WHERE published
+///     """
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _published_index = models.Index("(publish_for) WHERE published")
+/// ```
+///
+/// A `CREATE UNIQUE INDEX` over expressions uses `models.UniqueIndex`, which also takes
+/// the message to show when the index is violated:
+///
+/// ```python
+/// self.env.cr.execute(
+///     """
+///     CREATE UNIQUE INDEX IF NOT EXISTS
+///         res_partner_region_location_unique_city_lower_state_id
+///     ON res_partner_region_location (LOWER(city), state_id)
+///     """
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _unique_city_lower_state_id = models.UniqueIndex(
+///     "(LOWER(city), state_id)",
+///     "There is already a location with this city and state.",
+/// )
+/// ```
+///
+/// An expression index keeps its extra parentheses:
+///
+/// ```python
+/// self.env.cr.execute(
+///     """
+///     CREATE INDEX IF NOT EXISTS idx_queue_job_records_json_ids
+///     ON queue_job ((records::json ->> 'ids'))
+///     """
+/// )
+/// ```
+///
+/// becomes
+///
+/// ```python
+/// _records_json_ids_idx = models.Index("((records::json ->> 'ids'))")
+/// ```
+///
+/// An index whose old name does not start with the table name cannot keep it:
+/// `idx_queue_job_records_json_ids` becomes `queue_job_records_json_ids_idx`. Drop the
+/// old index in a migration script of the module, or it stays in the database next to
+/// the new one:
+///
+/// ```python
+/// def migrate(cr, version):
+///     cr.execute("DROP INDEX IF EXISTS idx_queue_job_records_json_ids")
+/// ```
+///
+/// When `init` has nothing else left, delete it. When it still builds dynamic indexes
+/// (one per field, or only when `pg_trgm` is installed), keep it with those.
 ///
 /// ## Options
 /// - `lint.odoo.odoo-version`
