@@ -155,3 +155,10 @@ class NestedVariables:
         table = sql.Identifier(self._table)
         query = sql.SQL("SELECT id FROM {}").format(table)
         cr.execute(query, params)
+
+    def no_injection_psycopg2_join(self, cr, fields, params):
+        # Not flagged: `sql.SQL(...).join(...)` composes psycopg2 objects.
+        comparisons = [sql.SQL("{} = %s").format(sql.Identifier(f)) for f in fields]
+        where_clause = sql.SQL(" AND ").join(comparisons)
+        query = sql.SQL("SELECT id FROM res_partner WHERE {}").format(where_clause)
+        cr.execute(query, params)

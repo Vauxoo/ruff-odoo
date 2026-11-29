@@ -126,6 +126,12 @@ fn is_psycopg2_sql(checker: &Checker, expr: &Expr) -> bool {
     let Expr::Call(call) = expr else {
         return false;
     };
+    // `sql.SQL(" AND ").join(parts)` composes psycopg2 objects into another one.
+    if let Expr::Attribute(ast::ExprAttribute { value, attr, .. }) = call.func.as_ref() {
+        if attr == "join" && is_psycopg2_sql(checker, value) {
+            return true;
+        }
+    }
     checker
         .semantic()
         .resolve_qualified_name(&call.func)
