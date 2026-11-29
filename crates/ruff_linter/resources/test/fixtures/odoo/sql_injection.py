@@ -162,3 +162,19 @@ class NestedVariables:
         where_clause = sql.SQL(" AND ").join(comparisons)
         query = sql.SQL("SELECT id FROM res_partner WHERE {}").format(where_clause)
         cr.execute(query, params)
+
+    def no_injection_conditional_fragments(self, cr, ids, params):
+        # Not flagged: each branch of the conditional is constant text.
+        query = f"""
+            SELECT id FROM res_partner WHERE active
+            {"AND id IN %s" if ids else ""}
+        """
+        cr.execute(query, params)
+
+    def injection_conditional_fragment_with_value(self, cr, ids, name, params):
+        # Flagged: one branch of the conditional interpolates an untrusted value.
+        query = f"""
+            SELECT id FROM res_partner WHERE active
+            {f"AND name = '{name}'" if name else ""}
+        """
+        cr.execute(query, params)

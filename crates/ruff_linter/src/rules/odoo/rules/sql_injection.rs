@@ -153,6 +153,10 @@ fn allowable(checker: &Checker, expr: &Expr, depth: usize) -> bool {
     if let Expr::Name(name) = expr {
         return safe_variable(checker, name, depth);
     }
+    // `"AND id IN %s" if ids else ""`: a fragment chosen between two safe values.
+    if let Expr::If(ast::ExprIf { body, orelse, .. }) = expr {
+        return allowable(checker, body, depth) && allowable(checker, orelse, depth);
+    }
     let expr = match expr {
         Expr::Call(call) => call.func.as_ref(),
         _ => expr,

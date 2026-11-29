@@ -174,3 +174,11 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 116 |
 117 |     def no_injection_constant_chain(self, cr, params):
     |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:180:9
+    |
+178 |             {f"AND name = '{name}'" if name else ""}
+179 |         """
+180 |         cr.execute(query, params)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
