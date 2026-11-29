@@ -2,109 +2,183 @@
 source: crates/ruff_linter/src/rules/odoo/mod.rs
 ---
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:8:9
-   |
- 6 |     def injection_binop(self, cr, name, operator):
- 7 |         # Flagged: values interpolated into the query text.
- 8 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
- 9 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
-10 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
-   |
-
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:9:9
-   |
- 7 |         # Flagged: values interpolated into the query text.
- 8 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
- 9 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-10 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
-11 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
-   |
-
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:10:9
    |
- 8 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
- 9 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
-10 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
+ 8 |     def injection_binop(self, cr, name, operator):
+ 9 |         # Flagged: values interpolated into the query text.
+10 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-11 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
+11 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
+12 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
    |
 
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:11:9
    |
- 9 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
-10 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
-11 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
+ 9 |         # Flagged: values interpolated into the query text.
+10 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
+11 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
+13 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:12:9
+   |
+10 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
+11 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
+12 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:13:9
+   |
+11 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
+12 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
+13 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-12 |
-13 |     def injection_format_fstring(self, cr, name):
-   |
-
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:15:9
-   |
-13 |     def injection_format_fstring(self, cr, name):
-14 |         # Flagged: .format and f-strings with non-constant values.
-15 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-16 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
-17 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
-   |
-
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:16:9
-   |
-14 |         # Flagged: .format and f-strings with non-constant values.
-15 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
-16 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-17 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
+14 |
+15 |     def injection_format_fstring(self, cr, name):
    |
 
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:17:9
    |
-15 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
-16 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
-17 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
+15 |     def injection_format_fstring(self, cr, name):
+16 |         # Flagged: .format and f-strings with non-constant values.
+17 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
+19 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:18:9
+   |
+16 |         # Flagged: .format and f-strings with non-constant values.
+17 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
+18 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:19:9
+   |
+17 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
+18 |         cr.execute("SELECT id FROM res_partner WHERE name = '{n}'".format(n=name))
+19 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-18 |
-19 |     def injection_variable(self, cr, name):
+20 |
+21 |     def injection_variable(self, cr, name):
    |
 
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:22:9
+  --> sql_injection.py:24:9
    |
-20 |         # Flagged: the query variable was built by interpolation.
-21 |         query = "SELECT id FROM res_partner WHERE name = '%s'" % name
-22 |         cr.execute(query)
+22 |         # Flagged: the query variable was built by interpolation.
+23 |         query = "SELECT id FROM res_partner WHERE name = '%s'" % name
+24 |         cr.execute(query)
    |         ^^^^^^^^^^^^^^^^^
-23 |
-24 |     def injection_subscript_variable(self, cr, name, queries):
+25 |
+26 |     def injection_subscript_variable(self, cr, name, queries):
    |
 
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:28:9
+  --> sql_injection.py:30:9
    |
-26 |         # target rather than a plain name.
-27 |         queries[0] = "SELECT id FROM res_partner WHERE name = '%s'" % name
-28 |         cr.execute(queries[0])
+28 |         # target rather than a plain name.
+29 |         queries[0] = "SELECT id FROM res_partner WHERE name = '%s'" % name
+30 |         cr.execute(queries[0])
    |         ^^^^^^^^^^^^^^^^^^^^^^
-29 |
-30 |     def no_injection_parameters(self, cr, name):
+31 |
+32 |     def no_injection_parameters(self, cr, name):
    |
 
 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
-  --> sql_injection.py:66:5
+  --> sql_injection.py:68:5
    |
-64 | def post_init_hook(env):
-65 |     # Flagged: `env.cr` is the cursor of the environment Odoo hands to the hook.
-66 |     env.cr.execute("UPDATE res_partner SET active = %s" % env.context.get("active"))
+66 | def post_init_hook(env):
+67 |     # Flagged: `env.cr` is the cursor of the environment Odoo hands to the hook.
+68 |     env.cr.execute("UPDATE res_partner SET active = %s" % env.context.get("active"))
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-67 |     # Not flagged: the value goes in as a parameter.
-68 |     env.cr.execute("UPDATE res_partner SET active = %s", (True,))
+69 |     # Not flagged: the value goes in as a parameter.
+70 |     env.cr.execute("UPDATE res_partner SET active = %s", (True,))
    |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:86:9
+   |
+84 |         SELECT COUNT(*) FROM sale_order {extra_where_clause}
+85 |         """
+86 |         request.env.cr.execute(count_query, tuple(where_param))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 |
+88 |     def injection_single_intermediate_variable(self, cr, where_sql, params):
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+  --> sql_injection.py:92:9
+   |
+90 |         where_clause = where_sql.code
+91 |         query = f"SELECT id FROM sale_order WHERE {where_clause}"
+92 |         cr.execute(query, params)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+93 |
+94 |     def injection_parameter_in_nested_variable(self, cr, sortby):
+   |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:98:9
+    |
+ 96 |         order = f"ORDER BY {sortby}"
+ 97 |         query = f"SELECT id FROM sale_order {order}"
+ 98 |         cr.execute(query)
+    |         ^^^^^^^^^^^^^^^^^
+ 99 |
+100 |     def injection_inline_with_parameters(self, cr, name, params):
+    |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:102:9
+    |
+100 |     def injection_inline_with_parameters(self, cr, name, params):
+101 |         # Flagged: interpolating the query is no safer because parameters follow.
+102 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}' AND id IN %s", params)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+103 |
+104 |     def injection_augmented_assignment(self, cr, condition):
+    |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:108:9
+    |
+106 |         query = "SELECT id FROM sale_order WHERE active"
+107 |         query += " AND " + condition
+108 |         cr.execute(query)
+    |         ^^^^^^^^^^^^^^^^^
+109 |
+110 |     def injection_reassigned(self, cr, name):
+    |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:115:9
+    |
+113 |         if name:
+114 |             extra = f"AND name = '{name}'"
+115 |         cr.execute(f"SELECT id FROM res_partner WHERE active {extra}")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |
+117 |     def no_injection_constant_chain(self, cr, params):
+    |
+
+ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+   --> sql_injection.py:180:9
+    |
+178 |             {f"AND name = '{name}'" if name else ""}
+179 |         """
+180 |         cr.execute(query, params)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^

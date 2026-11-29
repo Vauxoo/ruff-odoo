@@ -22,8 +22,13 @@ use crate::rules::odoo::helpers::{CURSOR_EXPRS, dotted_name};
 /// injection). Values must be passed as query parameters
 /// (`cr.execute("... %s", (name,))`) so the database driver escapes them.
 ///
+/// The query is followed through local variables, however deeply the f-strings are
+/// nested, and is judged even when parameters are passed as a second argument:
+/// `cr.execute(f"{subquery} ...", params)` is reported when `subquery` interpolates
+/// anything that is not a constant.
+///
 /// Formatting with constants, `self._table`-style private attributes/methods, or
-/// `psycopg2.sql` objects is allowed: those can't be controlled by user input.
+/// `psycopg2.sql` or Odoo `SQL()` objects is allowed: those can't be controlled by user input.
 ///
 /// ## Example
 /// ```python
@@ -113,7 +118,7 @@ fn assigned_subscript_value<'a>(checker: &'a Checker, target: &'a Expr) -> Optio
 }
 
 /// Returns `true` if `expr` builds a `psycopg2.sql` object (`sql.SQL(...)`,
-/// `sql.Identifier(...)`, ...), directly or through a variable.
+/// `sql.Identifier(...)`, ...) or an Odoo `SQL(...)`, directly or through a variable.
 fn is_psycopg2_sql(checker: &Checker, expr: &Expr) -> bool {
     if let Some(value) = assigned_value(checker, expr) {
         return is_psycopg2_sql(checker, value);
@@ -121,18 +126,36 @@ fn is_psycopg2_sql(checker: &Checker, expr: &Expr) -> bool {
     let Expr::Call(call) = expr else {
         return false;
     };
+    // `sql.SQL(" AND ").join(parts)` composes psycopg2 objects into another one.
+    if let Expr::Attribute(ast::ExprAttribute { value, attr, .. }) = call.func.as_ref() {
+        if attr == "join" && is_psycopg2_sql(checker, value) {
+            return true;
+        }
+    }
     checker
         .semantic()
         .resolve_qualified_name(&call.func)
-        .is_some_and(|qualified_name| qualified_name.segments().first() == Some(&"psycopg2"))
+        .is_some_and(|qualified_name| {
+            let segments = qualified_name.segments();
+            segments.first() == Some(&"psycopg2")
+                // Odoo 17+ `odoo.tools.SQL`, which escapes its own parameters.
+                || (segments.first() == Some(&"odoo") && segments.last() == Some(&"SQL"))
+        })
 }
 
 /// Returns `true` for values that can't be injected: constants, `psycopg2.sql` objects,
 /// and `self._table`-style private attributes (or calls on them, a common pattern for
 /// report helpers like `self._select()`).
-fn allowable(checker: &Checker, expr: &Expr) -> bool {
+fn allowable(checker: &Checker, expr: &Expr, depth: usize) -> bool {
     if is_psycopg2_sql(checker, expr) {
         return true;
+    }
+    if let Expr::Name(name) = expr {
+        return safe_variable(checker, name, depth);
+    }
+    // `"AND id IN %s" if ids else ""`: a fragment chosen between two safe values.
+    if let Expr::If(ast::ExprIf { body, orelse, .. }) = expr {
+        return allowable(checker, body, depth) && allowable(checker, orelse, depth);
     }
     let expr = match expr {
         Expr::Call(call) => call.func.as_ref(),
@@ -151,9 +174,78 @@ fn allowable(checker: &Checker, expr: &Expr) -> bool {
     }
 }
 
+/// How many variable hops `safe_variable` follows before giving up (and treating the
+/// variable as untrusted). Bounds the work on cyclic or very long chains.
+const MAX_VARIABLE_DEPTH: usize = 8;
+
+/// Returns `true` if every assignment to `name` in its scope stores a value that can't be
+/// injected: an allowable value, or a query string that interpolates only allowable
+/// values, following nested variables (`a = f"{b}"; b = f"{c}"; c = ""`).
+///
+/// Anything Ruff can't see through (parameters, loop targets, unpacking, calls to other
+/// functions, attributes of non-private objects) makes the variable untrusted, so the
+/// query that interpolates it is reported.
+fn safe_variable(checker: &Checker, name: &ast::ExprName, depth: usize) -> bool {
+    if depth >= MAX_VARIABLE_DEPTH {
+        return false;
+    }
+    let semantic = checker.semantic();
+    let Some(binding_id) = semantic.resolve_name(name) else {
+        return false;
+    };
+    let scope = &semantic.scopes[semantic.binding(binding_id).scope];
+    let mut any = false;
+    for id in scope.get_all(name.id.as_str()) {
+        any = true;
+        let Some(stmt) = semantic.binding(id).statement(semantic) else {
+            return false;
+        };
+        let safe = match stmt {
+            Stmt::Assign(assign) => safe_value(checker, &assign.value, depth),
+            Stmt::AnnAssign(assign) => assign
+                .value
+                .as_deref()
+                .is_some_and(|value| safe_value(checker, value, depth)),
+            // query += f" AND {condition}"
+            Stmt::AugAssign(assign) => {
+                matches!(assign.op, ast::Operator::Add | ast::Operator::Mod)
+                    && safe_value(checker, &assign.value, depth)
+            }
+            _ => false,
+        };
+        if !safe {
+            return false;
+        }
+    }
+    any
+}
+
+/// `true` for an allowable value, or a query-building expression that isn't risky.
+fn safe_value(checker: &Checker, value: &Expr, depth: usize) -> bool {
+    let depth = depth + 1;
+    allowable(checker, value, depth)
+        || (is_query_builder(value) && !is_risky_query(checker, value, depth))
+}
+
+/// `true` for the expression shapes `is_risky_query` knows how to judge.
+fn is_query_builder(expr: &Expr) -> bool {
+    match expr {
+        Expr::BinOp(ast::ExprBinOp {
+            op: ast::Operator::Mod | ast::Operator::Add,
+            ..
+        })
+        | Expr::FString(_) => true,
+        Expr::Call(ast::ExprCall { func, .. }) => matches!(
+            func.as_ref(),
+            Expr::Attribute(ast::ExprAttribute { attr, .. }) if attr == "format"
+        ),
+        _ => false,
+    }
+}
+
 /// Returns `true` if `expr` builds a query string by interpolating non-allowable values:
 /// `%`/`+` operators, `.format(...)`, or f-string interpolations.
-fn is_risky_query(checker: &Checker, expr: &Expr) -> bool {
+fn is_risky_query(checker: &Checker, expr: &Expr, depth: usize) -> bool {
     match expr {
         Expr::BinOp(ast::ExprBinOp {
             op: ast::Operator::Mod | ast::Operator::Add,
@@ -164,22 +256,22 @@ fn is_risky_query(checker: &Checker, expr: &Expr) -> bool {
             let right_risky = match right.as_ref() {
                 // execute("..." % (self._table, name))
                 Expr::Tuple(ast::ExprTuple { elts, .. }) => {
-                    !elts.iter().all(|elt| allowable(checker, elt))
+                    !elts.iter().all(|elt| allowable(checker, elt, depth))
                 }
                 // execute("..." % {"table": self._table})
                 Expr::Dict(dict) => !dict
                     .items
                     .iter()
-                    .all(|item| allowable(checker, &item.value)),
+                    .all(|item| allowable(checker, &item.value, depth)),
                 // execute("..." % name)
-                _ => !allowable(checker, right),
+                _ => !allowable(checker, right, depth),
             };
             if right_risky {
                 return true;
             }
             // execute("SELECT " + operator + " FROM table"): recurse into chained
             // concatenations on the left side.
-            !allowable(checker, left) && is_risky_query(checker, left)
+            !allowable(checker, left, depth) && is_risky_query(checker, left, depth)
         }
         // execute("...".format(self._table, table=name)); psycopg2's sql.SQL(...).format
         // never reaches here because its arguments are `sql.Identifier(...)`-style
@@ -191,20 +283,44 @@ fn is_risky_query(checker: &Checker, expr: &Expr) -> bool {
             Expr::Attribute(ast::ExprAttribute { attr, .. }) if attr == "format"
         ) =>
         {
-            !arguments.args.iter().all(|arg| allowable(checker, arg))
+            !arguments
+                .args
+                .iter()
+                .all(|arg| allowable(checker, arg, depth))
                 || !arguments
                     .keywords
                     .iter()
-                    .all(|keyword| allowable(checker, &keyword.value))
+                    .all(|keyword| allowable(checker, &keyword.value, depth))
         }
         // execute(f"... {name}")
         Expr::FString(fstring) => !fstring
             .value
             .elements()
             .filter_map(ast::InterpolatedStringElement::as_interpolation)
-            .all(|interpolation| allowable(checker, &interpolation.expression)),
+            .all(|interpolation| allowable(checker, &interpolation.expression, depth)),
         _ => false,
     }
+}
+
+/// Returns `true` if `expr` is a variable that some statement extends with a risky value
+/// (`query += f" AND {condition}"`).
+fn extended_by_risky_value(checker: &Checker, expr: &Expr) -> bool {
+    let Expr::Name(name) = expr else {
+        return false;
+    };
+    let semantic = checker.semantic();
+    let Some(binding_id) = semantic.resolve_name(name) else {
+        return false;
+    };
+    let scope = &semantic.scopes[semantic.binding(binding_id).scope];
+    scope.get_all(name.id.as_str()).any(|id| {
+        matches!(
+            semantic.binding(id).statement(semantic),
+            Some(Stmt::AugAssign(assign))
+                if matches!(assign.op, ast::Operator::Add | ast::Operator::Mod)
+                    && !safe_value(checker, &assign.value, 0)
+        )
+    })
 }
 
 /// ODE8103
@@ -234,15 +350,15 @@ pub(crate) fn sql_injection(checker: &Checker, call: &ast::ExprCall, path: &Path
     {
         return;
     }
-    // A second positional argument means values are (probably) passed as parameters and
-    // any formatting on the query has a reason, e.g. splicing `self._table`.
-    if call.arguments.args.len() != 1 {
+    // The query is the first positional argument; the optional second one carries the
+    // parameters. Values passed as parameters don't make an interpolated query safe, so
+    // the query is judged either way.
+    let Some(query) = call.arguments.args.first() else {
         return;
-    }
-
-    let query = &call.arguments.args[0];
-    let risky = is_risky_query(checker, query)
-        || assigned_value(checker, query).is_some_and(|value| is_risky_query(checker, value));
+    };
+    let risky = is_risky_query(checker, query, 0)
+        || assigned_value(checker, query).is_some_and(|value| is_risky_query(checker, value, 0))
+        || extended_by_risky_value(checker, query);
     if risky {
         checker.report_diagnostic(SqlInjection, call.range());
     }

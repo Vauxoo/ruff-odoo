@@ -582,7 +582,14 @@ fn remove_sequence_element(ranges: &[TextRange], target: TextRange, source: &str
 /// `env.cr` goes beyond pylint-odoo's list. It is the cursor of the `env` that Odoo hands to
 /// the code of a cron or server action and to `post_init_hook(env)` and its siblings, and a
 /// query built with `%` or a `commit()` there is the same defect it is anywhere else.
-pub(crate) const CURSOR_EXPRS: &[&str] = &["cr", "self._cr", "self.cr", "self.env.cr", "env.cr"];
+pub(crate) const CURSOR_EXPRS: &[&str] = &[
+    "cr",
+    "self._cr",
+    "self.cr",
+    "self.env.cr",
+    "env.cr",
+    "request.env.cr",
+];
 
 /// The context of the Odoo XML `code` field being linted, or `None` for a Python file.
 pub(crate) fn code_field<'a>(checker: &'a Checker) -> Option<&'a CodeFieldContext> {
