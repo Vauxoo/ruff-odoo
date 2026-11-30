@@ -198,6 +198,7 @@ mod tests {
     )]
     #[test_case(Rule::ExternalRequestTimeout, Path::new("external_request_timeout.py"))]
     #[test_case(Rule::SqlInjection, Path::new("sql_injection.py"))]
+    #[test_case(Rule::SqlInjection, Path::new("test_staging/sql_injection.py"))]
     #[test_case(
         Rule::ResourceNotExist,
         Path::new("resource_not_exist/__manifest__.py")
