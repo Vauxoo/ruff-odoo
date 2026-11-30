@@ -27,6 +27,9 @@ use crate::rules::odoo::helpers::{CURSOR_EXPRS, dotted_name};
 /// `cr.execute(f"{subquery} ...", params)` is reported when `subquery` interpolates
 /// anything that is not a constant.
 ///
+/// Files named `test_*` and everything under a `test_staging` directory are skipped: they
+/// are test code that is never deployed to production.
+///
 /// Formatting with constants, `self._table`-style private attributes/methods, or
 /// `psycopg2.sql` or Odoo `SQL()` objects is allowed: those can't be controlled by user input.
 ///
@@ -330,6 +333,14 @@ pub(crate) fn sql_injection(checker: &Checker, call: &ast::ExprCall, path: &Path
         .file_name()
         .and_then(|name| name.to_str())
         .is_some_and(|name| name.starts_with("test_"))
+    {
+        return;
+    }
+    // `test_staging` holds the checks that run against a staging copy; it is never installed in
+    // production, so its queries are built from the test data rather than from a request.
+    if path
+        .components()
+        .any(|component| component.as_os_str() == "test_staging")
     {
         return;
     }
