@@ -1,0 +1,5 @@
+---
+source: crates/ruff_linter/src/rules/odoo/mod.rs
+---
+ODW9508 `test_a` is not imported by `tests/__init__.py`, so Odoo never runs its tests; add `from . import test_a`
+--> test_a.py:1:1

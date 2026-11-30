@@ -1076,6 +1076,8 @@ mod tests {
         	deprecated-osv-expression (ODW9502),
         	duplicate-field-declaration (ODW9503),
         	scalar-in-domain (ODW9505),
+        	test-file-not-imported (ODW9508),
+        	tests-folder-without-tests (ODW9509),
         	category-allowed-app (OAPP001),
         	missing-odoo-file-app (OAPP002),
         	manifest-required-key-app (OAPP003),
