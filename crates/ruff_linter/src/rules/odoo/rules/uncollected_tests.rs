@@ -51,12 +51,29 @@ use crate::codes::Category;
 /// `from . import *`) are not resolved, so the files they load are reported: suppress the
 /// rule on those files with `# noqa: ODW9508`.
 ///
+/// A commented-out import (`# from . import test_a`) counts as a decision to skip that test
+/// and is not reported: the rule is for the files nobody decided about.
+///
+/// Only `tests/__init__.py` is read. A test module that is loaded by another test module
+/// (`from .test_other import Base` in a file that is imported) is bound on the package by
+/// Python too, and Odoo collects it, but the rule does not follow imports between test
+/// files, so it reports such a file. Odoo also only runs the test classes defined in the
+/// collected module itself, so the tests of `tests/test_pkg/test_inner.py` do not run even
+/// when `test_pkg` is imported and re-exports them; the rule does not report that either.
+///
+/// Ruff caches the result per file, and the result of this rule depends on a second file,
+/// `tests/__init__.py`. After removing an import there, a test file that did not change keeps
+/// its cached clean result: run `ruff check --no-cache` (as CI should) to see it.
+///
 /// The test methods are not counted: an imported file without any `test_*` method is not
 /// reported. A `tests/__init__.py` with a syntax error is skipped here, since that file
 /// reports its own syntax error.
 ///
 /// ## Suppression
-/// Add `# noqa: ODW9508` on the first line of the test file.
+/// Add `# noqa: ODW9508` on the first line of the test file, or `# ruff: noqa: ODW9508`
+/// anywhere in it, which also works when line 1 opens a multi-line docstring. A file that
+/// only holds shared helpers should not be called `test_*`: rename it, for example to
+/// `common_*.py`.
 ///
 /// ## Rollout
 /// The rule is in preview and, like the other `suspicious` rules, selected by default there.
@@ -185,6 +202,12 @@ fn odoo_tests_dir(dir: &Path) -> Option<TestsDir<'_>> {
 /// never collected either way and there is nothing to report. A manifest that cannot be
 /// read, or whose `installable` is not a literal, counts as installable: the module is
 /// then checked, as every module was before the key was looked at.
+fn has_manifest_file(dir: &Path) -> bool {
+    ["__manifest__.py", "__openerp__.py"]
+        .iter()
+        .any(|manifest| dir.join(manifest).is_file())
+}
+
 fn has_installable_manifest(dir: &Path) -> bool {
     let Some(source) = ["__manifest__.py", "__openerp__.py"]
         .iter()
@@ -231,24 +254,28 @@ fn test_modules_on_disk(tests_dir: &Path) -> FxHashSet<String> {
                 return path
                     .extension()
                     .is_some_and(|extension| extension == "py")
-                    .then(|| name.trim_end_matches(".py").to_string());
+                    .then(|| name.strip_suffix(".py").unwrap_or(name).to_string());
             }
-            path.join("__init__.py").is_file().then(|| name.to_string())
+            (path.join("__init__.py").is_file() && !has_manifest_file(&path))
+                .then(|| name.to_string())
         })
         .collect()
 }
 
 /// Collects the submodules of the `tests` package that a statement list imports.
 struct ImportedTests<'a> {
-    /// `odoo.addons.<module>.tests`.
-    absolute_package: String,
+    /// `odoo.addons.<module>.tests`, and `openerp.addons.<module>.tests` for the old name.
+    absolute_packages: [String; 2],
     imported: &'a mut FxHashSet<String>,
 }
 
 impl ImportedTests<'_> {
     /// The submodule of `tests` a dotted path under `odoo.addons.<module>.tests` names.
     fn absolute_submodule(&self, dotted: &str) -> Option<String> {
-        let rest = dotted.strip_prefix(self.absolute_package.as_str())?;
+        let rest = self
+            .absolute_packages
+            .iter()
+            .find_map(|package| dotted.strip_prefix(package.as_str()))?;
         let rest = rest.strip_prefix('.')?;
         rest.split('.').next().map(str::to_string)
     }
@@ -273,8 +300,24 @@ impl StatementVisitor<'_> for ImportedTests<'_> {
                             .extend(names.iter().map(|alias| alias.name.to_string()));
                         None
                     }
+                    // `from ..tests import a`, `from ..tests.a import X` from a submodule
+                    // of the package come out at the same place.
+                    (2, Some(module)) if module.split('.').next() == Some(TESTS_DIR) => {
+                        match module.strip_prefix("tests.") {
+                            Some(rest) => rest.split('.').next().map(str::to_string),
+                            None => {
+                                self.imported
+                                    .extend(names.iter().map(|alias| alias.name.to_string()));
+                                None
+                            }
+                        }
+                    }
                     (0, Some(module)) => {
-                        if module == self.absolute_package {
+                        if self
+                            .absolute_packages
+                            .iter()
+                            .any(|package| package == module)
+                        {
                             // `from odoo.addons.<module>.tests import a`.
                             self.imported
                                 .extend(names.iter().map(|alias| alias.name.to_string()));
@@ -296,6 +339,8 @@ impl StatementVisitor<'_> for ImportedTests<'_> {
                     .collect();
                 self.imported.extend(submodules);
             }
+            // An import in a function or class body binds nothing on the package.
+            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => return,
             _ => {}
         }
         walk_stmt(self, stmt);
@@ -305,11 +350,43 @@ impl StatementVisitor<'_> for ImportedTests<'_> {
 fn imported_tests(suite: &[Stmt], module: &str) -> FxHashSet<String> {
     let mut imported = FxHashSet::default();
     let mut visitor = ImportedTests {
-        absolute_package: format!("odoo.addons.{module}.{TESTS_DIR}"),
+        absolute_packages: [
+            format!("odoo.addons.{module}.{TESTS_DIR}"),
+            format!("openerp.addons.{module}.{TESTS_DIR}"),
+        ],
         imported: &mut imported,
     };
     visitor.visit_body(suite);
     imported
+}
+
+/// The test modules a commented-out import names, as in `# from . import test_a`.
+///
+/// Whoever comments an import out chose not to run that test, so it counts as handled: the
+/// rule reports what nobody decided about, not what somebody skipped on purpose. A comment
+/// counts when, without the `#`, it is an import statement that parses on its own.
+fn commented_out_tests(source: &str, module: &str) -> FxHashSet<String> {
+    let mut skipped = FxHashSet::default();
+    for line in source.lines() {
+        let Some(comment) = line.trim_start().strip_prefix('#') else {
+            continue;
+        };
+        let comment = comment.trim_start_matches('#').trim();
+        if !(comment.starts_with("from ") || comment.starts_with("import ")) {
+            continue;
+        }
+        if let Ok(parsed) = parse_module(comment) {
+            skipped.extend(imported_tests(parsed.suite(), module));
+        }
+    }
+    skipped
+}
+
+/// The test modules `tests/__init__.py` imports or comments out, from its source.
+fn handled_tests(source: &str, suite: &[Stmt], module: &str) -> FxHashSet<String> {
+    let mut handled = imported_tests(suite, module);
+    handled.extend(commented_out_tests(source, module));
+    handled
 }
 
 /// The test modules `tests/__init__.py` imports, read from disk. `None` when the file
@@ -320,7 +397,7 @@ fn imported_tests_on_disk(tests: &TestsDir) -> Option<(bool, FxHashSet<String>)>
         return Some((false, FxHashSet::default()));
     };
     let parsed = parse_module(&source).ok()?;
-    Some((true, imported_tests(parsed.suite(), tests.module)))
+    Some((true, handled_tests(&source, parsed.suite(), tests.module)))
 }
 
 /// ODW9508
@@ -334,6 +411,10 @@ pub(crate) fn test_file_not_imported(checker: &Checker, path: &Path) {
         let Some(name) = parent.file_name().and_then(|name| name.to_str()) else {
             return;
         };
+        // A `test_*` folder with a manifest of its own is an addon the tests install.
+        if has_manifest_file(parent) {
+            return;
+        }
         let Some(tests) = parent.parent().and_then(odoo_tests_dir) else {
             return;
         };
@@ -380,7 +461,7 @@ pub(crate) fn tests_folder_without_tests(checker: &Checker, path: &Path) {
     let Ok(parsed) = parse_module(checker.source()) else {
         return;
     };
-    let imported = imported_tests(parsed.suite(), tests.module);
+    let imported = handled_tests(checker.source(), parsed.suite(), tests.module);
     let on_disk = test_modules_on_disk(tests.dir);
     if on_disk.iter().any(|name| imported.contains(name)) {
         return;

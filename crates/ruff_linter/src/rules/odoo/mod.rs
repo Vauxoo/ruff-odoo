@@ -168,6 +168,14 @@ mod tests {
         Rule::TestsFolderWithoutTests,
         Path::new("uncollected_tests/installable_true/tests/__init__.py")
     )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/commented_out/tests/test_f.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/edge/tests/test_e.py")
+    )]
     #[test_case(Rule::PreferEnvTranslation, Path::new("prefer_env_translation.py"))]
     #[test_case(
         Rule::PreferEnvTranslation,
@@ -1260,6 +1268,19 @@ mod tests {
             "styles/tests/test_eight.py",
             "styles/tests/test_nine.py",
             "styles/tests/test_ten.py",
+            "commented_out/tests/__init__.py",
+            "commented_out/tests/test_a.py",
+            "commented_out/tests/test_b.py",
+            "commented_out/tests/test_c.py",
+            "commented_out/tests/test_d.py",
+            "commented_out/tests/test_e.py",
+            "all_commented/tests/__init__.py",
+            "all_commented/tests/test_a.py",
+            "edge/tests/test_a.py",
+            "edge/tests/test_b.py",
+            "edge/tests/test_c.py",
+            "edge/tests/test_d.py",
+            "edge/tests/test_addon/__init__.py",
             "not_installable/tests/__init__.py",
             "not_installable/tests/test_a.py",
             "not_a_module/tests/__init__.py",
