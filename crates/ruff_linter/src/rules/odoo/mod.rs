@@ -104,6 +104,78 @@ mod tests {
         Rule::OdooAddonsRelativeImport,
         Path::new("odoo_addons_relative_import/my_module/migrations/16.0.1.0/pre-migrate.py")
     )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/partial/tests/test_b.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/partial/tests/test_c/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/no_init/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/none_imported/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/none_imported/tests/test_b.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/other_module/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/dynamic/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/openerp/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/none_imported/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/empty_folder/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/only_common/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/other_module/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/dynamic/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/openerp/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/installable_true/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/installable_true/tests/__init__.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/commented_out/tests/test_f.py")
+    )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/edge/tests/test_e.py")
+    )]
     #[test_case(Rule::PreferEnvTranslation, Path::new("prefer_env_translation.py"))]
     #[test_case(
         Rule::PreferEnvTranslation,
@@ -1173,6 +1245,58 @@ mod tests {
             },
         )?;
         assert_diagnostics!(snapshot, diagnostics);
+        Ok(())
+    }
+    /// Every way `tests/__init__.py` can import a test module, and the files that are not
+    /// test modules or do not belong to an Odoo module, leave both rules quiet.
+    #[test]
+    fn uncollected_tests_reports_nothing() -> Result<()> {
+        let clean = [
+            "partial/tests/test_a.py",
+            "partial/tests/common.py",
+            "partial/tests/__init__.py",
+            "partial/tests/test_c/test_inner.py",
+            "styles/tests/__init__.py",
+            "styles/tests/test_one.py",
+            "styles/tests/test_two.py",
+            "styles/tests/test_three.py",
+            "styles/tests/test_four.py",
+            "styles/tests/test_five/__init__.py",
+            "styles/tests/test_five/common.py",
+            "styles/tests/test_six.py",
+            "styles/tests/test_seven.py",
+            "styles/tests/test_eight.py",
+            "styles/tests/test_nine.py",
+            "styles/tests/test_ten.py",
+            "commented_out/tests/__init__.py",
+            "commented_out/tests/test_a.py",
+            "commented_out/tests/test_b.py",
+            "commented_out/tests/test_c.py",
+            "commented_out/tests/test_d.py",
+            "commented_out/tests/test_e.py",
+            "all_commented/tests/__init__.py",
+            "all_commented/tests/test_a.py",
+            "edge/tests/test_a.py",
+            "edge/tests/test_b.py",
+            "edge/tests/test_c.py",
+            "edge/tests/test_d.py",
+            "edge/tests/test_addon/__init__.py",
+            "not_installable/tests/__init__.py",
+            "not_installable/tests/test_a.py",
+            "not_a_module/tests/__init__.py",
+            "not_a_module/tests/test_a.py",
+            "only_common/tests/test_nopkg/test_x.py",
+        ];
+        for path in clean {
+            let diagnostics = test_path(
+                Path::new("odoo/uncollected_tests").join(path).as_path(),
+                &LinterSettings::for_rules([
+                    Rule::TestFileNotImported,
+                    Rule::TestsFolderWithoutTests,
+                ]),
+            )?;
+            assert!(diagnostics.is_empty(), "{path}: {diagnostics:?}");
+        }
         Ok(())
     }
 }
