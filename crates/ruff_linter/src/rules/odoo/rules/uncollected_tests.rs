@@ -24,6 +24,8 @@ use crate::codes::Category;
 /// reports `0 failed, 0 error(s) of N tests` with exit code 0 stays green. Nothing tells the
 /// author that a test they wrote is dead.
 ///
+/// Modules with `"installable": False` in the manifest are skipped: Odoo never loads them.
+///
 /// The rule runs on the test file itself, so a run limited to the changed files (a
 /// pre-commit hook) reports a new test file at the moment it is added.
 ///
@@ -98,6 +100,8 @@ impl Violation for TestFileNotImported {
 /// [`test-file-not-imported`](test-file-not-imported.md) reports each file left out; this
 /// rule reports that the folder as a whole runs nothing.
 ///
+/// Modules with `"installable": False` in the manifest are skipped: Odoo never loads them.
+///
 /// The rule runs on `tests/__init__.py`. A `tests/` folder without `__init__.py` is not a
 /// package: its test files are reported by `test-file-not-imported`, and a folder without
 /// any Python file is never linted, so it is not seen.
@@ -166,7 +170,7 @@ fn odoo_tests_dir(dir: &Path) -> Option<TestsDir<'_>> {
         return None;
     }
     let module_dir = dir.parent()?;
-    if !has_manifest(module_dir) {
+    if !has_installable_manifest(module_dir) {
         return None;
     }
     Some(TestsDir {
@@ -175,10 +179,38 @@ fn odoo_tests_dir(dir: &Path) -> Option<TestsDir<'_>> {
     })
 }
 
-fn has_manifest(dir: &Path) -> bool {
-    ["__manifest__.py", "__openerp__.py"]
+/// Returns `true` when `dir` holds a manifest of a module Odoo can install.
+///
+/// A module whose manifest says `"installable": False` is never loaded, so its tests are
+/// never collected either way and there is nothing to report. A manifest that cannot be
+/// read, or whose `installable` is not a literal, counts as installable: the module is
+/// then checked, as every module was before the key was looked at.
+fn has_installable_manifest(dir: &Path) -> bool {
+    let Some(source) = ["__manifest__.py", "__openerp__.py"]
         .iter()
-        .any(|manifest| dir.join(manifest).is_file())
+        .find_map(|manifest| std::fs::read_to_string(dir.join(manifest)).ok())
+    else {
+        return false;
+    };
+    let Ok(parsed) = parse_module(&source) else {
+        return true;
+    };
+    let installable_is_false = parsed.suite().iter().any(|stmt| {
+        let Stmt::Expr(ast::StmtExpr { value, .. }) = stmt else {
+            return false;
+        };
+        let ast::Expr::Dict(dict) = value.as_ref() else {
+            return false;
+        };
+        dict.items.iter().any(|item| {
+            matches!(&item.key, Some(ast::Expr::StringLiteral(key)) if key.value.to_str() == "installable")
+                && matches!(
+                    &item.value,
+                    ast::Expr::BooleanLiteral(ast::ExprBooleanLiteral { value: false, .. })
+                )
+        })
+    });
+    !installable_is_false
 }
 
 /// The test modules Odoo would collect from `tests/` on disk: the `test_*.py` files and the

@@ -160,6 +160,14 @@ mod tests {
         Rule::TestsFolderWithoutTests,
         Path::new("uncollected_tests/openerp/tests/__init__.py")
     )]
+    #[test_case(
+        Rule::TestFileNotImported,
+        Path::new("uncollected_tests/installable_true/tests/test_a.py")
+    )]
+    #[test_case(
+        Rule::TestsFolderWithoutTests,
+        Path::new("uncollected_tests/installable_true/tests/__init__.py")
+    )]
     #[test_case(Rule::PreferEnvTranslation, Path::new("prefer_env_translation.py"))]
     #[test_case(
         Rule::PreferEnvTranslation,
@@ -1252,6 +1260,8 @@ mod tests {
             "styles/tests/test_eight.py",
             "styles/tests/test_nine.py",
             "styles/tests/test_ten.py",
+            "not_installable/tests/__init__.py",
+            "not_installable/tests/test_a.py",
             "not_a_module/tests/__init__.py",
             "not_a_module/tests/test_a.py",
             "only_common/tests/test_nopkg/test_x.py",
