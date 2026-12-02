@@ -102,7 +102,9 @@ jobs:
 
   macos-x86_64:
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-build') }}
-    runs-on: ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-15' }}
+    # Native Intel runner: the arm64 pool (`macos-15`) has been out of capacity, and the
+    # job is cancelled with "The job was not acquired by Runner of type hosted".
+    runs-on: ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,7 +153,8 @@ jobs:
 
   macos-aarch64:
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-build') }}
-    runs-on: ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-15' }}
+    # `macos-26` instead of `macos-15`: same arm64 architecture, different image pool.
+    runs-on: ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-26' }}
     env:
       # Use Rust's bundled Mach-O LLD, which supports ICF.
       # ICF reduces the macOS aarch64 ruff binary size by ~0.8%.
