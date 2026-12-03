@@ -522,9 +522,11 @@ jobs:
   cargo-test-other:
     strategy:
       matrix:
-        platform:
-          - ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-windows-2022-x86-64-16x32' || 'windows-latest' }}
-          - ${{ github.repository == 'astral-sh/ruff' && 'namespace-profile-macos-15' || 'macos-latest' }}
+        # Forks skip the macOS leg: the hosted macOS pool (macos-15 and macos-26 alike) is often
+        # out of capacity and cancels the job after ~15 minutes with "The job was not acquired
+        # by Runner of type hosted", which turns CI red without any code problem. The release
+        # build still builds and smoke-tests the macOS wheels.
+        platform: ${{ fromJSON(github.repository == 'astral-sh/ruff' && '["namespace-profile-windows-2022-x86-64-16x32", "namespace-profile-macos-15"]' || '["windows-latest"]') }}
     name: "cargo test (${{ matrix.platform }})"
     runs-on: ${{ matrix.platform }}
     needs: determine_changes
