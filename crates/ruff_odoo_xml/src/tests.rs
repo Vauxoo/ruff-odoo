@@ -977,7 +977,7 @@ env["res.partner"].browse(1).name_get()
         Rule::RemovedOdooMethodCall,
         Rule::PreferEnvAttribute,
     ]), @r#"
-    5:1 ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+    5:1 ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
     7:1 ODE8102 Use of cr.commit() directly
     8:9 ODW8502 `read_group` is deprecated since Odoo 19.0. Use `_read_group` in backend code, or `formatted_read_group` for a formatted result.
     9:20 ODW8502 `check_access_rights` is deprecated since Odoo 18.0. Use `check_access` instead, or `has_access` where a boolean is needed; an override belongs in `_check_access`.

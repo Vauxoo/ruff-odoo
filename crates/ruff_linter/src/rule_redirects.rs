@@ -16,6 +16,9 @@ static REDIRECTS: LazyLock<HashMap<&'static str, &'static str>> = LazyLock::new(
     HashMap::from_iter([
         // The following are here because we don't yet have the many-to-one mapping enabled.
         ("SIM111", "SIM110"),
+        // Security checks moved from the `E` letter to `S` under the `OD` prefix.
+        ("ODE8103", "ODS8103"),
+        ("ODE8151", "ODS8151"),
         // The following are deprecated.
         ("C9", "C90"),
         ("T1", "T10"),

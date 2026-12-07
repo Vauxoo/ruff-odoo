@@ -281,7 +281,7 @@ violate upstream Ruff's naming convention, so this fork deliberately keeps
 from upstream has not crept back in.
 
 The codes follow the same rule. The `Odoo` linter's prefix is `OD` and the rest of the code is
-the pylint-odoo message id, category letter included, so `E8103 sql-injection` is `ODE8103` —
+the pylint-odoo message id, category letter included, so `E8102 invalid-commit` is `ODE8102` (security checks use the `S` letter instead: `sql-injection` is `ODS8103`) —
 the same shape upstream uses for Pylint (`PL` + `C0414`). Because the letter is inside the code,
 `--select ODC` selects every convention check and `--select OD` the whole group. Three
 consequences worth knowing before adding or renumbering a rule:
