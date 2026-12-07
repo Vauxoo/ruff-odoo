@@ -278,6 +278,10 @@ mod tests {
         Rule::MassAssignmentRequestDict,
         Path::new("mass_assignment_request_dict/models/not_a_controller.py")
     )]
+    #[test_case(
+        Rule::SudoBrowseRequestId,
+        Path::new("sudo_browse_request_id/controllers/main.py")
+    )]
     #[test_case(Rule::SqlInjection, Path::new("sql_injection.py"))]
     #[test_case(Rule::SqlInjection, Path::new("test_staging/sql_injection.py"))]
     #[test_case(
