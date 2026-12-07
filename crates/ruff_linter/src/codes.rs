@@ -1208,6 +1208,7 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "R8181") => rules::odoo::rules::InvalidEmail,
         (Odoo, "S8103") => rules::odoo::rules::SqlInjection,
         (Odoo, "S8151") => rules::odoo::rules::TranslationInjection,
+        (Odoo, "S9501") => rules::odoo::rules::MassAssignmentRequestDict,
         (Odoo, "W8103") => rules::odoo::rules::TranslationField,
         (Odoo, "W8105") => rules::odoo::rules::AttributeDeprecated,
         (Odoo, "W8106") => rules::odoo::rules::MethodRequiredSuper,
