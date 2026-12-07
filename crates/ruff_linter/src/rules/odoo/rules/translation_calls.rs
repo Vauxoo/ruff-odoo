@@ -222,9 +222,9 @@ fn count_positional_format(text: &str) -> usize {
     count
 }
 
-/// ODW8115, ODW8120, ODE8151
+/// ODW8115, ODW8120, ODS8151
 pub(crate) fn translation_calls(checker: &Checker, call: &ast::ExprCall) {
-    // ODE8151: `_(...).format(...)` — format called on the translated result.
+    // ODS8151: `_(...).format(...)` — format called on the translated result.
     if checker.is_rule_enabled(Rule::TranslationInjection)
         && let Expr::Attribute(ast::ExprAttribute { value, attr, .. }) = call.func.as_ref()
         && attr == "format"

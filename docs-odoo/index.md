@@ -90,7 +90,7 @@ skipped, the names of Odoo's evaluation context in the configured `odoo-version`
 about the file rather than the code (`D100`, `CPY001`, `I002`, `INP001`, `N999`, `A005`,
 `EXE001`, `EXE002`, `ODC8501`) are off. The `OD` rules take `env` for `self.env` and `model`,
 `record` and `records` for a recordset of the model the record's `model_id` refers to, so
-`env.cr.execute("..." % value)` is `ODE8103` and `records.name_get()` is `ODE9503` there as in
+`env.cr.execute("..." % value)` is `ODS8103` and `records.name_get()` is `ODE9503` there as in
 a model method; `no-search-all` reports any `search` without a `limit` on a model known to grow,
 not only an empty domain, because the field runs in a single transaction. `check --fix` never rewrites an XML file; `format`
 does, keeping the markup, the escaping style, the line endings and the indentation under the
@@ -136,9 +136,11 @@ Rule names are unchanged. A check that was `sql-injection` in `pylint-odoo` is
 `sql-injection` here too, so existing knowledge, tickets and grep patterns keep working.
 
 Codes are unchanged too, apart from an `OD` prefix that keeps them from colliding with
-upstream Ruff's own `C`, `E`, `F`, `R` and `W` codes: `E8103` becomes `ODE8103`, `C8101`
+upstream Ruff's own `C`, `E`, `F`, `R` and `W` codes: `E8102` becomes `ODE8102`, `C8101`
 becomes `ODC8101`, `R8180` becomes `ODR8180`. The category letter is part of the code, so
-`--select ODC` selects every convention check, `--select ODE` every error, and `--select OD` the whole group.
+`--select ODC` selects every convention check, `--select ODE` every error, `--select ODS` every security check, and `--select OD` the whole group.
+The security checks (`sql-injection`, `translation-injection`) sit under `ODS` and keep the digits of their
+pylint-odoo id; their former `ODE8103` and `ODE8151` still select them.
 
 Two exceptions. The three paid-app checks (`C8117`, `C8118`, `C8119`) live in their own
 `OAPP` group, numbered `OAPP001`–`OAPP003`, so that a project can select them separately

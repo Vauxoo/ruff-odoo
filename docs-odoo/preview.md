@@ -22,11 +22,11 @@ While a rule is in preview, its diagnostic message, the source constructs it fla
 fix it offers may change between releases. What will *not* change is its identity: each
 rule keeps the name of the `pylint-odoo` or `odoo-pre-commit-hooks` check it was ported
 from, so `# pylint: disable=<name>` maps one-to-one onto the Ruff rule, and its code is
-that check's own message id under an `OD` prefix (`E8103` → `ODE8103`), so suppression
+that check's own message id under an `OD` prefix (`E8102` → `ODE8102`), so suppression
 comments are just as stable whichever of the two you write.
 
 Preview is also what lets a suppression name a rule — `# ruff: ignore[sql-injection]`
-rather than `# ruff: ignore[ODE8103]`. Since these rules need preview anyway, both forms
+rather than `# ruff: ignore[ODS8103]`. Since these rules need preview anyway, both forms
 work wherever they are relevant, and the migration rule writes the name.
 
 For how preview works in Ruff generally, see
