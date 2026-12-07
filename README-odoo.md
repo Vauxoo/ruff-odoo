@@ -182,7 +182,7 @@ What is checked is exactly what Odoo runs, `safe_eval(code.strip(), ..., mode="e
     `I002`, `INP001`, `N999`, `A005`, `EXE001`, `EXE002` and `ODC8501`.
 - The `OD` rules read the code the way they read a method of the record's model: `env` is
     `self.env`, and `model`, `record` and `records` are `self`, a recordset of the model the
-    record's `model_id` refers to. So `env.cr.execute("..." % value)` is `ODE8103`,
+    record's `model_id` refers to. So `env.cr.execute("..." % value)` is `ODS8103`,
     `env.cr.commit()` is `ODE8102`, `records.read_group(...)` is `ODW8502` on 19.0,
     `records.name_get()` is `ODE9503`, and the translation rules recommend `env._` (and stay
     silent before 18.0, where a field has no translation function). `env.cr` counts as a cursor
