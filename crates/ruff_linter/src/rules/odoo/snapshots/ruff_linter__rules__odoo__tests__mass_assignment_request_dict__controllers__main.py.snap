@@ -1,0 +1,149 @@
+---
+source: crates/ruff_linter/src/rules/odoo/mod.rs
+---
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:17:49
+   |
+15 |         post["partner_id"] = 5
+16 |         # ruleid: ODS9501
+17 |         request.env["sale.order"].sudo().create(post)
+   |                                                 ^^^^
+18 |
+19 |     @http.route("/b", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:26:20
+   |
+24 |             data.update({"vat": vat.strip()})
+25 |         # ruleid: ODS9501
+26 |         user.write(data)
+   |                    ^^^^
+27 |
+28 |     @http.route("/c", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:31:40
+   |
+29 |     def spread_into_literal(self, **post):
+30 |         # ruleid: ODS9501
+31 |         request.env["x"].sudo().create({**post, "state": "draft"})
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |
+33 |     @http.route("/d", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:36:94
+   |
+34 |     def create_from_kwargs(self, model_name, record_id, **kw):
+35 |         # ruleid: ODS9501
+36 |         partner = request.env["res.partner"].sudo().with_context(active_id=record_id).create(kw)
+   |                                                                                              ^^
+37 |         return partner.id
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:44:40
+   |
+42 |         values["partner_id"] = 5
+43 |         # ruleid: ODS9501
+44 |         request.env["x"].sudo().create(values)
+   |                                        ^^^^^^
+45 |
+46 |     @http.route("/f", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:50:55
+   |
+48 |         data = post.get("data", {})
+49 |         # ruleid: ODS9501
+50 |         request.env["res.partner.bank"].sudo().create(data)
+   |                                                       ^^^^
+51 |
+52 |     @http.route("/g", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:56:52
+   |
+54 |         values = [item.get("attachment_values") for item in post.values()]
+55 |         # ruleid: ODS9501
+56 |         request.env["ir.attachment"].sudo().create(values)
+   |                                                    ^^^^^^
+57 |
+58 |     @http.route("/h", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:64:52
+   |
+62 |         ]
+63 |         # ruleid: ODS9501
+64 |         request.env["ir.attachment"].sudo().create(vals_list)
+   |                                                    ^^^^^^^^^
+65 |
+66 |     @http.route("/i", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:69:48
+   |
+67 |     def untyped_data_param(self, data):
+68 |         # ruleid: ODS9501
+69 |         request.env["res.users"].sudo().create(data)
+   |                                                ^^^^
+70 |
+71 |     @http.route("/j", type="http", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:75:49
+   |
+73 |         vals = {key[5:]: value for key, value in post.items() if key.startswith("rep_")}
+74 |         # ruleid: ODS9501
+75 |         request.env["res.partner"].sudo().write(vals)
+   |                                                 ^^^^
+76 |
+77 |     def helper_with_post(self, prefix, post):
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:81:23
+   |
+79 |         partner = request.env["res.partner"].sudo().search([], limit=1)
+80 |         # ruleid: ODS9501
+81 |         partner.write(vals)
+   |                       ^^^^
+82 |
+83 |     @http.route("/k", type="json", auth="user")
+   |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+  --> main.py:90:23
+   |
+88 |         account = request.env["res.partner.bank"].search([], limit=1)
+89 |         # ruleid: ODS9501
+90 |         account.write(values)
+   |                       ^^^^^^
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+   --> main.py:206:57
+    |
+204 |         values = self._sanitize_values(post)
+205 |         # ruleid: ODS9501
+206 |         request.env["x"].sudo().browse(record_id).write(values)
+    |                                                         ^^^^^^
+207 |
+208 |     def _sanitize_values(self, values):
+    |
+
+ODS9501 A dictionary received from the request reaches `create()`/`write()` whole, so the caller chooses which fields are set. Keep only the keys on an allow-list, or refuse the unknown ones
+   --> main.py:238:40
+    |
+236 |         values = {key: value for key, value in post.items() if key not in ("id", "create_uid")}
+237 |         # ruleid: ODS9501
+238 |         request.env["x"].sudo().create(values)
+    |                                        ^^^^^^
