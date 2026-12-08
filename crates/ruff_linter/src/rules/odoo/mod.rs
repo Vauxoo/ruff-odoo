@@ -538,6 +538,39 @@ mod tests {
         Ok(())
     }
 
+    /// The `NewId` domain warning and the condition it drops are Odoo 19.0 behaviour.
+    #[test]
+    fn new_id_in_domain_suppressed_before_odoo_19() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("odoo/new_id_in_domain.py"),
+            &LinterSettings {
+                odoo: super::settings::Settings {
+                    odoo_version: Some(super::settings::OdooVersion::new(18, 0)),
+                    ..super::settings::Settings::default()
+                },
+                ..LinterSettings::for_rule(Rule::NewIdInDomain)
+            },
+        )?;
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        Ok(())
+    }
+
+    #[test]
+    fn new_id_in_domain_enabled_at_odoo_19() -> Result<()> {
+        let diagnostics = test_path(
+            Path::new("odoo/new_id_in_domain.py"),
+            &LinterSettings {
+                odoo: super::settings::Settings {
+                    odoo_version: Some(super::settings::OdooVersion::new(19, 0)),
+                    ..super::settings::Settings::default()
+                },
+                ..LinterSettings::for_rule(Rule::NewIdInDomain)
+            },
+        )?;
+        assert!(!diagnostics.is_empty());
+        Ok(())
+    }
+
     #[test]
     fn prefer_env_attribute_enabled_at_odoo_19() -> Result<()> {
         let snapshot = "prefer_env_attribute_enabled_at_odoo_19".to_string();
