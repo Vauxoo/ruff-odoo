@@ -23,7 +23,7 @@ use crate::rules::odoo::helpers::{CURSOR_EXPRS, dotted_name};
 /// ## Options
 /// - `lint.odoo.cursor-expr`
 ///
-/// Shared with `sql-injection` (`ODE8103`): both ask whether an expression is a cursor.
+/// Shared with `sql-injection` (`ODS8103`): both ask whether an expression is a cursor.
 #[derive(ViolationMetadata)]
 #[violation_metadata(preview_since = "0.16.2.2", category = Category::Correctness)]
 pub(crate) struct InvalidCommit;

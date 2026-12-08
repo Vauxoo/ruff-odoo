@@ -3440,7 +3440,7 @@ pub struct OdooOptions {
         "#
     )]
     pub no_missing_return: Option<Vec<String>>,
-    /// The expressions that denote a database cursor (`ODE8102, ODE8103`). Setting it replaces the built-in list.
+    /// The expressions that denote a database cursor (`ODE8102, ODS8103`). Setting it replaces the built-in list.
     #[option(
         default = r#"["cr", "self._cr", "self.cr", "self.env.cr", "env.cr", "request.env.cr"]"#,
         value_type = "list[str]",

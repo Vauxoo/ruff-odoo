@@ -1157,7 +1157,10 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
 
         // odoo: the code after the "OD" prefix is the pylint-odoo message id the rule was
         // ported from, category letter included, so a project migrating off pylint-odoo can
-        // read `ODE8103` as the `E8103` it already knows. The 85xx block is this fork's own:
+        // read `ODE8102` as the `E8102` it already knows. The security checks are the one
+        // exception: they live under their own `ODS` letter, keeping the digits of the id
+        // they had (`ODS8103` was `ODE8103`, and `E8103` in pylint-odoo), and the old
+        // spelling still resolves through `rule_redirects.rs`. The 85xx block is this fork's own:
         // it numbers the rules with no pylint-odoo counterpart (ports of OCA
         // odoo-pre-commit-hooks checks, and rules invented here), kept clear of pylint-odoo's
         // ranges so a future pylint-odoo message cannot collide with one of ours.
@@ -1182,7 +1185,6 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "C9501") => rules::odoo::rules::ManifestDependsUnsorted,
         (Odoo, "E8101") => rules::odoo::rules::ManifestAuthorString,
         (Odoo, "E8102") => rules::odoo::rules::InvalidCommit,
-        (Odoo, "E8103") => rules::odoo::rules::SqlInjection,
         (Odoo, "E8104") => rules::odoo::rules::ManifestMaintainersList,
         (Odoo, "E8106") => rules::odoo::rules::ExternalRequestTimeout,
         (Odoo, "E8130") => rules::odoo::rules::TestFolderImported,
@@ -1193,7 +1195,6 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "E8147") => rules::odoo::rules::InheritableMethodString,
         (Odoo, "E8148") => rules::odoo::rules::InheritableMethodLambda,
         (Odoo, "E8149") => rules::odoo::rules::DeprecatedInselectOperator,
-        (Odoo, "E8151") => rules::odoo::rules::TranslationInjection,
         (Odoo, "E8300") => rules::odoo::rules::TranslationUnsupportedFormat,
         (Odoo, "E8301") => rules::odoo::rules::TranslationFormatTruncated,
         (Odoo, "E8305") => rules::odoo::rules::TranslationTooManyArgs,
@@ -1205,6 +1206,9 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "R8101") => rules::odoo::rules::OdooExceptionWarning,
         (Odoo, "R8180") => rules::odoo::rules::ConsiderMergingClassesInherited,
         (Odoo, "R8181") => rules::odoo::rules::InvalidEmail,
+        (Odoo, "S8103") => rules::odoo::rules::SqlInjection,
+        (Odoo, "S8151") => rules::odoo::rules::TranslationInjection,
+        (Odoo, "S9501") => rules::odoo::rules::MassAssignmentRequestDict,
         (Odoo, "W8103") => rules::odoo::rules::TranslationField,
         (Odoo, "W8105") => rules::odoo::rules::AttributeDeprecated,
         (Odoo, "W8106") => rules::odoo::rules::MethodRequiredSuper,
