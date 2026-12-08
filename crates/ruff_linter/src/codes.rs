@@ -1235,6 +1235,7 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "W9501") => rules::odoo::rules::M2mRelationIsLabel,
         (Odoo, "W9502") => rules::odoo::rules::DeprecatedOsvExpression,
         (Odoo, "W9503") => rules::odoo::rules::DuplicateFieldDeclaration,
+        (Odoo, "W9504") => rules::odoo::rules::NewIdInDomain,
         (Odoo, "W9505") => rules::odoo::rules::ScalarInDomain,
         (Odoo, "W9507") => rules::odoo::rules::IndexCreatedInInit,
         (Odoo, "W9508") => rules::odoo::rules::TestFileNotImported,
