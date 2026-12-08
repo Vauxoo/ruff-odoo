@@ -1237,6 +1237,7 @@ pub fn code_to_rule(linter: Linter, code: &str) -> Option<(RuleStatus, Rule)> {
         (Odoo, "W9503") => rules::odoo::rules::DuplicateFieldDeclaration,
         (Odoo, "W9504") => rules::odoo::rules::NewIdInDomain,
         (Odoo, "W9505") => rules::odoo::rules::ScalarInDomain,
+        (Odoo, "W9506") => rules::odoo::rules::AbsoluteDateInDomain,
         (Odoo, "W9507") => rules::odoo::rules::IndexCreatedInInit,
         (Odoo, "W9508") => rules::odoo::rules::TestFileNotImported,
         (Odoo, "W9509") => rules::odoo::rules::TestsFolderWithoutTests,
