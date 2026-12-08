@@ -6,7 +6,10 @@ use ruff_text_size::Ranged;
 
 use crate::checkers::ast::Checker;
 use crate::codes::Category;
-use crate::rules::odoo::helpers::{compute_method_names, dotted_name, is_odoo_model_class};
+use crate::rules::odoo::helpers::{
+    compute_method_names, dotted_name, is_odoo_model_class, odoo_version_applies,
+};
+use crate::rules::odoo::settings::OdooVersion;
 use crate::{Edit, Fix, FixAvailability, Violation};
 
 /// ## What it does
@@ -23,6 +26,9 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 /// A loop over `self.filtered("id")`, and a record whose `id` the method tests anywhere
 /// (`if record.id:`, `... if record.id else 0`), are not reported: the method already keeps the
 /// new records away from the domain.
+///
+/// The rule applies to Odoo 19.0 and later. When `lint.odoo.odoo-version` is set to an older
+/// version it reports nothing; when the setting is absent it stays enabled.
 ///
 /// ## Why is this bad?
 /// Odoo computes fields and runs onchange methods on new records too, the ones a form holds
@@ -448,6 +454,11 @@ impl<'a> Visitor<'a> for NameFinder<'a> {
 
 /// ODW9504
 pub(crate) fn new_id_in_domain(checker: &Checker, class_def: &ast::StmtClassDef) {
+    // Domains log the `NewId` warning and drop the condition since Odoo 19.0, so the check
+    // is for 19.0 and later; an older `odoo-version` turns it off.
+    if !odoo_version_applies(checker, Some(OdooVersion::new(19, 0)), None) {
+        return;
+    }
     if !is_odoo_model_class(checker.semantic(), class_def) {
         return;
     }
