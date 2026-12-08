@@ -417,6 +417,12 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             if checker.is_rule_enabled(Rule::NoWizardInModels) {
                 odoo::rules::no_wizard_in_models(checker, class_def, checker.path);
             }
+            if checker.is_rule_enabled(Rule::MassAssignmentRequestDict) {
+                odoo::rules::mass_assignment_request_dict(checker, class_def, checker.path);
+            }
+            if checker.is_rule_enabled(Rule::SudoBrowseRequestId) {
+                odoo::rules::sudo_browse_request_id(checker, class_def, checker.path);
+            }
             if checker.is_rule_enabled(Rule::IndexCreatedInInit) {
                 odoo::rules::index_created_in_init(checker, class_def);
             }

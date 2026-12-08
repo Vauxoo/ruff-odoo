@@ -1,0 +1,95 @@
+---
+source: crates/ruff_linter/src/rules/odoo/mod.rs
+---
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:12:57
+   |
+10 |     def route_param(self, order_id: int, **kw):
+11 |         # ruleid: ODS9502
+12 |         order = request.env["sale.order"].sudo().browse(order_id)
+   |                                                         ^^^^^^^^
+13 |         return request.render("tpl", {"order": order})
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:18:57
+   |
+16 |     def route_param_untyped(self, order_id):
+17 |         # ruleid: ODS9502
+18 |         order = request.env["sale.order"].sudo().browse(order_id)
+   |                                                         ^^^^^^^^
+19 |         if not order:
+20 |             raise NotFound
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:27:60
+   |
+25 |         partner_id = int(kwargs.get("partner_id", False))
+26 |         # ruleid: ODS9502
+27 |         partner = request.env["res.partner"].sudo().browse(partner_id).exists()
+   |                                                            ^^^^^^^^^^
+28 |         if not partner:
+29 |             raise NotFound
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:35:34
+   |
+33 |         move_model = request.env["account.move"].sudo()
+34 |         # ruleid: ODS9502
+35 |         move = move_model.browse(move_id)
+   |                                  ^^^^^^^
+36 |         return move
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:40:87
+   |
+38 |     def helper_with_context(self, user_id):
+39 |         # ruleid: ODS9502
+40 |         return request.env["res.users"].sudo().with_context(active_test=False).browse(user_id)
+   |                                                                                       ^^^^^^^
+41 |
+42 |     @http.route("/my/lines/<int:line_id>/unlink", type="json", auth="user")
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+  --> main.py:46:61
+   |
+44 |         self.ensure_portal_admin_access()
+45 |         # ruleid: ODS9502
+46 |         line = request.env["sale.order.line"].sudo().browse(line_id)
+   |                                                             ^^^^^^^
+47 |         line.write({key: False})
+   |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+   --> main.py:134:57
+    |
+132 |     def browse_then_compare_owner(self, order_id: int):
+133 |         # todook: ODS9502
+134 |         order = request.env["sale.order"].sudo().browse(order_id).exists()
+    |                                                         ^^^^^^^^
+135 |         if order.partner_id.commercial_partner_id != request.env.user.commercial_partner_id:
+136 |             raise NotFound
+    |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+   --> main.py:142:57
+    |
+140 |     def browse_then_owner_helper(self, order_id: int):
+141 |         # todook: ODS9502
+142 |         order = request.env["sale.order"].sudo().browse(order_id).exists()
+    |                                                         ^^^^^^^^
+143 |         self._check_order_owner(order.partner_id)
+144 |         return order.id
+    |
+
+ODS9502 A record id taken from the request is resolved with `sudo()`, and no access or ownership check is visible in this function (the check may live in the caller). Resolve the id with the user's rights (`search([("id", "=", record_id)])`), or check access on the record before using it: `check_access_rights` and `check_access_rule`, `check_access`, `_document_check_access`, an access token, or the owner
+   --> main.py:167:58
+    |
+165 |         move_id = order.action_create_invoice()["res_id"]
+166 |         # todook: ODS9502
+167 |         return request.env["account.move"].sudo().browse(move_id)
+    |                                                          ^^^^^^^

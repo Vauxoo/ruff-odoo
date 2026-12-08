@@ -270,6 +270,18 @@ mod tests {
         Path::new("no_wizard_in_models/wizards/sale_import.py")
     )]
     #[test_case(Rule::ExternalRequestTimeout, Path::new("external_request_timeout.py"))]
+    #[test_case(
+        Rule::MassAssignmentRequestDict,
+        Path::new("mass_assignment_request_dict/controllers/main.py")
+    )]
+    #[test_case(
+        Rule::MassAssignmentRequestDict,
+        Path::new("mass_assignment_request_dict/models/not_a_controller.py")
+    )]
+    #[test_case(
+        Rule::SudoBrowseRequestId,
+        Path::new("sudo_browse_request_id/controllers/main.py")
+    )]
     #[test_case(Rule::SqlInjection, Path::new("sql_injection.py"))]
     #[test_case(Rule::SqlInjection, Path::new("test_staging/sql_injection.py"))]
     #[test_case(
