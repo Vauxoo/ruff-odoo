@@ -420,6 +420,9 @@ pub(crate) fn statement(stmt: &Stmt, checker: &mut Checker) {
             if checker.is_rule_enabled(Rule::IndexCreatedInInit) {
                 odoo::rules::index_created_in_init(checker, class_def);
             }
+            if checker.is_rule_enabled(Rule::CredentialFieldUnrestricted) {
+                odoo::rules::credential_field_unrestricted(checker, class_def);
+            }
             if checker.is_rule_enabled(Rule::DuplicateFieldDeclaration) {
                 odoo::rules::duplicate_field_declaration(checker, class_def);
             }
