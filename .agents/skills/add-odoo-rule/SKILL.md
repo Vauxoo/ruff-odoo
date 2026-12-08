@@ -114,8 +114,9 @@ cross-module inference (see Scope discipline above).
 4. **`codes.rs`** — one line in the `// odoo` block:
    `(Odoo, "X8NNN") => rules::odoo::rules::RuleName,`, keeping the block sorted.
    The code is **not** a new sequential number: it is the id the check already has in the
-   tool it came from, with its category letter, so `E8103 sql-injection` in pylint-odoo is
-   `(Odoo, "E8103")` here and renders as `ODE8103`. Two cases:
+   tool it came from, with its category letter, so `E8102 invalid-commit` in pylint-odoo is
+   `(Odoo, "E8102")` here and renders as `ODE8102`. A security check takes the letter `S`
+   instead (`ODS8103` for `sql-injection`), keeping the digits. Two cases:
    - **Ported from pylint-odoo** — reuse its code verbatim. Find it in that project's
      `ODOO_MSGS` (or in the `MESSAGE_ALIASES` table in `pylint_disable_comment.rs`, which
      lists every one of them).

@@ -1,7 +1,7 @@
 ---
 source: crates/ruff_linter/src/rules/odoo/mod.rs
 ---
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:10:9
    |
  8 |     def injection_binop(self, cr, name, operator):
@@ -12,7 +12,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 12 |         self._cr.execute("SELECT %s FROM res_partner" % {"column": name})
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:11:9
    |
  9 |         # Flagged: values interpolated into the query text.
@@ -23,7 +23,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 13 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:12:9
    |
 10 |         cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % name)
@@ -33,7 +33,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 13 |         cr.execute("SELECT id FROM res_partner WHERE " + operator + " = 1")
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:13:9
    |
 11 |         self.env.cr.execute("SELECT id FROM res_partner WHERE name = '%s'" % (name,))
@@ -44,7 +44,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 15 |     def injection_format_fstring(self, cr, name):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:17:9
    |
 15 |     def injection_format_fstring(self, cr, name):
@@ -55,7 +55,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 19 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:18:9
    |
 16 |         # Flagged: .format and f-strings with non-constant values.
@@ -65,7 +65,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 19 |         cr.execute(f"SELECT id FROM res_partner WHERE name = '{name}'")
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:19:9
    |
 17 |         cr.execute("SELECT id FROM res_partner WHERE name = '{}'".format(name))
@@ -76,7 +76,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 21 |     def injection_variable(self, cr, name):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:24:9
    |
 22 |         # Flagged: the query variable was built by interpolation.
@@ -87,7 +87,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 26 |     def injection_subscript_variable(self, cr, name, queries):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:30:9
    |
 28 |         # target rather than a plain name.
@@ -98,7 +98,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 32 |     def no_injection_parameters(self, cr, name):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:68:5
    |
 66 | def post_init_hook(env):
@@ -109,7 +109,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 70 |     env.cr.execute("UPDATE res_partner SET active = %s", (True,))
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:86:9
    |
 84 |         SELECT COUNT(*) FROM sale_order {extra_where_clause}
@@ -120,7 +120,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 88 |     def injection_single_intermediate_variable(self, cr, where_sql, params):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
   --> sql_injection.py:92:9
    |
 90 |         where_clause = where_sql.code
@@ -131,7 +131,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 94 |     def injection_parameter_in_nested_variable(self, cr, sortby):
    |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
    --> sql_injection.py:98:9
     |
  96 |         order = f"ORDER BY {sortby}"
@@ -142,7 +142,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 100 |     def injection_inline_with_parameters(self, cr, name, params):
     |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
    --> sql_injection.py:102:9
     |
 100 |     def injection_inline_with_parameters(self, cr, name, params):
@@ -153,7 +153,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 104 |     def injection_augmented_assignment(self, cr, condition):
     |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
    --> sql_injection.py:108:9
     |
 106 |         query = "SELECT id FROM sale_order WHERE active"
@@ -164,7 +164,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 110 |     def injection_reassigned(self, cr, name):
     |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
    --> sql_injection.py:115:9
     |
 113 |         if name:
@@ -175,7 +175,7 @@ ODE8103 SQL injection risk. Use parameters if you can. - More info https://githu
 117 |     def no_injection_constant_chain(self, cr, params):
     |
 
-ODE8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
+ODS8103 SQL injection risk. Use parameters if you can. - More info https://github.com/OCA/odoo-community.org/blob/master/website/Contribution/CONTRIBUTING.rst#no-sql-injection
    --> sql_injection.py:180:9
     |
 178 |             {f"AND name = '{name}'" if name else ""}
