@@ -97,7 +97,8 @@ fn inline_script_configuration_in_open_document() -> Result<()> {
         dedent(
             r"
             # /// script
-            # [tool.ruff]
+            # [tool.ruff.lint]
+            # ignore = ['ODC8501']
             # ///
             import os
             ",
