@@ -99,7 +99,7 @@ def pragma_before_noqa(env):
 
 def shadows_builtins(id, type):  # pylint: disable=redefined-builtin
     # pylint reports one message no matter what the shadowed builtin is; Ruff splits it
-    # across `builtin-variable-shadowing`, `builtin-argument-shadowing` and
+    # across `builtin-variable-shadowing`, `builtin-parameter-shadowing` and
     # `builtin-import-shadowing`, so the suppression has to name every one of them.
     return id, type
 

@@ -1,5 +1,5 @@
 use ruff_macros::{ViolationMetadata, derive_message_formats};
-use ruff_python_ast::parenthesize::parenthesized_range;
+use ruff_python_ast::token::parenthesized_range;
 use ruff_python_ast::{self as ast, Expr, Operator, Stmt, StringFlags};
 use ruff_python_stdlib::identifiers::is_identifier;
 use ruff_python_stdlib::keyword::is_keyword;
@@ -571,13 +571,8 @@ fn positional_arguments_source(checker: &Checker, arguments: &ast::Arguments) ->
         .args
         .iter()
         .map(|arg| {
-            let range = parenthesized_range(
-                arg.into(),
-                arguments.into(),
-                checker.comment_ranges(),
-                checker.locator().contents(),
-            )
-            .unwrap_or(arg.range());
+            let range = parenthesized_range(arg.into(), arguments.into(), checker.tokens())
+                .unwrap_or(arg.range());
             checker.locator().slice(range)
         })
         .collect();

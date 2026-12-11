@@ -26,7 +26,7 @@ use crate::{Edit, Fix, FixAvailability, Violation};
 ///
 /// One message can be covered by several rules, because pylint reported as a
 /// single message what Ruff splits up: `redefined-builtin` is
-/// `builtin-variable-shadowing`, `builtin-argument-shadowing` and
+/// `builtin-variable-shadowing`, `builtin-parameter-shadowing` and
 /// `builtin-import-shadowing`. The suppression then names all of them, since
 /// leaving one out would let it report what the pragma used to silence.
 ///
@@ -123,7 +123,7 @@ impl Violation for PylintDisableComment {
 ///
 /// A message maps to *every* Ruff rule that took over part of it, because pylint
 /// grouped into one message what Ruff splits across several: `redefined-builtin`
-/// is `builtin-variable-shadowing`, `builtin-argument-shadowing` and
+/// is `builtin-variable-shadowing`, `builtin-parameter-shadowing` and
 /// `builtin-import-shadowing`, and suppressing only one of them would leave the
 /// other two reporting.
 ///
@@ -154,12 +154,12 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ("assigning-non-slot", &["non-slot-assignment"]), // PLE0237
     (
         "bad-classmethod-argument",
-        &["invalid-first-argument-name-for-class-method"],
+        &["class-method-receiver-not-named-cls"],
     ), // N804
-    ("bad-docstring-quotes", &["triple-single-quotes"]), // D300
+    ("bad-docstring-quotes", &["unconventional-docstring-quotes"]), // D300
     ("bad-dunder-name", &["bad-dunder-method-name"]), // PLW3201
     ("bad-format-character", &["bad-string-format-character"]), // PLE1300
-    ("bad-format-string", &["string-dot-format-invalid-format"]), // F521
+    ("bad-format-string", &["str-format-invalid-syntax"]), // F521
     ("bad-indentation", &["indentation-with-invalid-multiple"]), // E111
     ("chained-comparison", &["boolean-chained-comparison"]), // PLR1716
     ("comparison-of-constants", &["comparison-of-constant"]), // PLR0133
@@ -208,10 +208,10 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ), // C401,C403
     ("consider-using-sys-exit", &["sys-exit-alias"]), // PLR1722
     ("consider-using-ternary", &["and-or-ternary"]),  // PLR1706
-    ("dangerous-default-value", &["mutable-argument-default"]), // B006
+    ("dangerous-default-value", &["mutable-parameter-default"]), // B006
     (
         "docstring-first-line-empty",
-        &["multi-line-summary-first-line"],
+        &["multiline-docstring-summary-on-separate-line"],
     ), // D212
     ("duplicate-except", &["duplicate-try-block-exception"]), // B025
     (
@@ -222,8 +222,8 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
         ],
     ), // F601,F602
     ("else-if-used", &["collapsible-else-if"]),       // PLR5501
-    ("eval-used", &["suspicious-eval-usage"]),        // S307
-    ("exec-used", &["exec-builtin"]),                 // S102
+    ("eval-used", &["eval"]),                         // S307
+    ("exec-used", &["exec"]),                         // S102
     // pylint-odoo's own `except-pass` is deprecated in favor of the flake8-bandit rule that
     // reports the same handler, so its pragmas migrate straight to the rule that stays.
     ("except-pass", &["try-except-pass"]), // S110
@@ -235,7 +235,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ("forgotten-debug-statement", &["debugger"]), // T100
     (
         "format-combined-specification",
-        &["string-dot-format-mixing-automatic"],
+        &["str-format-mixed-placeholder-numbering"],
     ), // F525
     ("format-needs-mapping", &["percent-format-expected-mapping"]), // F502
     (
@@ -251,7 +251,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ("invalid-length-returned", &["invalid-length-return-type"]), // PLE0303
     ("invalid-str-returned", &["invalid-str-return-type"]), // PLE0307
     ("literal-comparison", &["is-literal"]), // F632
-    ("logging-format-interpolation", &["logging-string-format"]), // G001
+    ("logging-format-interpolation", &["logging-str-format"]), // G001
     ("logging-fstring-interpolation", &["logging-f-string"]), // G004
     (
         "logging-not-lazy",
@@ -263,7 +263,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ("missing-final-newline", &["missing-newline-at-end-of-file"]), // W292
     (
         "missing-format-argument-key",
-        &["string-dot-format-missing-arguments"],
+        &["str-format-missing-arguments"],
     ), // F524
     (
         "missing-format-string-key",
@@ -281,13 +281,13 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
             "multiple-statements-on-one-line-semicolon",
         ],
     ), // E701,E702
-    ("no-else-break", &["superfluous-else-break"]), // RET508
-    ("no-else-continue", &["superfluous-else-continue"]), // RET507
-    ("no-else-raise", &["superfluous-else-raise"]), // RET506
-    ("no-else-return", &["superfluous-else-return"]), // RET505
+    ("no-else-break", &["unnecessary-else-after-break"]), // RET508
+    ("no-else-continue", &["unnecessary-else-after-continue"]), // RET507
+    ("no-else-raise", &["unnecessary-else-after-raise"]), // RET506
+    ("no-else-return", &["unnecessary-else-after-return"]), // RET505
     (
         "no-self-argument",
-        &["invalid-first-argument-name-for-method"],
+        &["instance-method-receiver-not-named-self"],
     ), // N805
     ("non-ascii-module-import", &["non-ascii-import-name"]), // PLC2403
     (
@@ -308,7 +308,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
         "redefined-builtin",
         &[
             "builtin-variable-shadowing",
-            "builtin-argument-shadowing",
+            "builtin-parameter-shadowing",
             "builtin-import-shadowing",
         ],
     ), // A001,A002,A004
@@ -326,7 +326,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
         &["none-comparison", "true-false-comparison"],
     ), // E711,E712
     ("subprocess-run-check", &["subprocess-run-without-check"]), // PLW1510
-    ("super-with-arguments", &["super-call-with-parameters"]), // UP008
+    ("super-with-arguments", &["redundant-super-arguments"]), // UP008
     (
         "too-few-format-args",
         &["percent-format-positional-count-mismatch"],
@@ -335,7 +335,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
         "too-many-format-args",
         &[
             "percent-format-positional-count-mismatch",
-            "string-dot-format-extra-positional-arguments",
+            "str-format-unused-positional-arguments",
         ],
     ), // F507,F523
     (
@@ -350,7 +350,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ("trailing-newlines", &["too-many-newlines-at-end-of-file"]), // W391
     (
         "truncated-format-string",
-        &["percent-format-invalid-format"],
+        &["percent-format-invalid-syntax"],
     ), // F501
     ("typevar-double-variance", &["type-bivariance"]), // PLC0131
     (
@@ -374,11 +374,11 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
     ), // E702,E703
     (
         "unused-format-string-argument",
-        &["string-dot-format-extra-named-arguments"],
+        &["str-format-unused-keyword-arguments"],
     ), // F522
     (
         "unused-format-string-key",
-        &["percent-format-extra-named-arguments"],
+        &["percent-format-unused-named-arguments"],
     ), // F504
     ("use-a-generator", &["unnecessary-comprehension-in-call"]), // C419
     ("use-dict-literal", &["unnecessary-collection-call"]), // C408
@@ -396,7 +396,7 @@ const MESSAGE_ALIASES: &[(&str, &[&str])] = &[
         "used-prior-global-declaration",
         &["load-before-global-declaration"],
     ), // PLE0118
-    ("wildcard-import", &["undefined-local-with-import-star"]), // F403
+    ("wildcard-import", &["star-import"]), // F403
     (
         "yield-inside-async-function",
         &["yield-from-in-async-function"],
@@ -1032,7 +1032,7 @@ mod tests {
                 "redefined-builtin",
                 &[
                     "builtin-variable-shadowing",
-                    "builtin-argument-shadowing",
+                    "builtin-parameter-shadowing",
                     "builtin-import-shadowing",
                 ][..],
             ),

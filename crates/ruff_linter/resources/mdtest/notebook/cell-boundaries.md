@@ -3,6 +3,11 @@
 Ruff parses every notebook cell as its own module while retaining a single combined module for
 linting.
 
+```toml
+# Vauxoo fork: its preview-only `header-comments` rule reports the `# snapshot` comment.
+lint.ignore = ["ODC8501"]
+```
+
 ## Syntax errors stop at cell boundaries
 
 A decorator at the end of a cell would apply to a definition in the next cell if the sources were

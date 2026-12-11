@@ -267,19 +267,19 @@ help: Replace with `# ruff: ignore[import-outside-top-level]`
 96 |
    |
 
-ODC8502 [*] `pylint: disable` comment should be migrated to `# ruff: ignore[builtin-variable-shadowing, builtin-argument-shadowing, builtin-import-shadowing]`
+ODC8502 [*] `pylint: disable` comment should be migrated to `# ruff: ignore[builtin-variable-shadowing, builtin-parameter-shadowing, builtin-import-shadowing]`
    --> pylint_disable_comment.py:100:34
     |
 100 | def shadows_builtins(id, type):  # pylint: disable=redefined-builtin
     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 101 |     # pylint reports one message no matter what the shadowed builtin is; Ruff splits it
-102 |     # across `builtin-variable-shadowing`, `builtin-argument-shadowing` and
+102 |     # across `builtin-variable-shadowing`, `builtin-parameter-shadowing` and
     |
-help: Replace with `# ruff: ignore[builtin-variable-shadowing, builtin-argument-shadowing, builtin-import-shadowing]`
+help: Replace with `# ruff: ignore[builtin-variable-shadowing, builtin-parameter-shadowing, builtin-import-shadowing]`
     |
 99  |
     - def shadows_builtins(id, type):  # pylint: disable=redefined-builtin
-100 + def shadows_builtins(id, type):  # ruff: ignore[builtin-variable-shadowing, builtin-argument-shadowing, builtin-import-shadowing]
+100 + def shadows_builtins(id, type):  # ruff: ignore[builtin-variable-shadowing, builtin-parameter-shadowing, builtin-import-shadowing]
 101 |     # pylint reports one message no matter what the shadowed builtin is; Ruff splits it
     |
 

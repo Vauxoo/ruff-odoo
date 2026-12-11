@@ -26,6 +26,7 @@ fix = false
 fix_only = false
 output_format = concise
 output_prefer_rule_codes = false
+preview = disabled
 show_fixes = false
 unsafe_fixes = hint
 
@@ -281,6 +282,16 @@ linter.pyflakes.allowed_unused_imports = []
 linter.pylint.allow_magic_value_types = [
 	str,
 	bytes,
+]
+linter.pylint.allow_magic_values = [
+	0,
+	1,
+	-1,
+	0.0,
+	1.0,
+	-1.0,
+	"",
+	"__main__",
 ]
 linter.pylint.allow_dunder_method_names = []
 linter.pylint.max_args = 5

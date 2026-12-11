@@ -30,3 +30,10 @@ final-status-level = "slow"
 [[profile.ci.overrides]]
 filter = 'binary(corpus)'
 slow-timeout = { period = "1s", terminate-after = 180 }
+[profile.ci-annotations]
+inherits = "ci"
+
+[[profile.ci-annotations.overrides]]
+filter = 'binary(mdtest)'
+# Emit each GitHub annotation once.
+failure-output = "immediate"

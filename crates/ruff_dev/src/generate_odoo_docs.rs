@@ -91,10 +91,7 @@ pub(crate) fn main(args: &Args) -> Result<()> {
     }
 
     for rule in LINTERS.into_iter().flat_map(|linter| linter.all_rules()) {
-        let Some(doc) = generate_rule_doc(rule, FORK) else {
-            continue;
-        };
-        let doc = with_front_matter(&doc, rule);
+        let doc = with_front_matter(&generate_rule_doc(rule, FORK), rule);
 
         if args.dry_run {
             println!("{doc}");

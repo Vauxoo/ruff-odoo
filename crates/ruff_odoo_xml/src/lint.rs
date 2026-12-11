@@ -33,8 +33,8 @@ const FILE_LEVEL_RULES: &[Rule] = &[
     Rule::ImplicitNamespacePackage,
     Rule::InvalidModuleName,
     Rule::StdlibModuleShadowing,
-    Rule::ShebangNotExecutable,
-    Rule::ShebangMissingExecutableFile,
+    Rule::NonExecutableFileWithShebang,
+    Rule::ExecutableFileWithoutShebang,
 ];
 
 /// Lints the Python body of every `ir.cron` and `ir.actions.server` record in `contents`, and
