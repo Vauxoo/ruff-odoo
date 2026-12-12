@@ -2,7 +2,9 @@ use std::path::Path;
 
 use insta::assert_snapshot;
 use ruff_linter::registry::Rule;
+use ruff_linter::settings::rule_table::RuleTable;
 use ruff_linter::settings::{LinterSettings, flags};
+use ruff_python_ast::PythonVersion;
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 use ruff_workspace::FormatterSettings;
@@ -392,9 +394,19 @@ fn format_several_fields() {
 
 /// Lints `source` as `my_module/data/test.xml` and renders each diagnostic as
 /// `row:column code message` against the XML document.
+/// `LinterSettings::for_rules` only exists for the tests of `ruff_linter`, so the same
+/// settings are built here.
+fn settings_for_rules(rules: impl IntoIterator<Item = Rule>) -> LinterSettings {
+    LinterSettings {
+        rules: RuleTable::from_iter(rules),
+        unresolved_target_version: PythonVersion::latest().into(),
+        ..LinterSettings::default()
+    }
+}
+
 fn lint(source: &str, rules: impl IntoIterator<Item = Rule>) -> String {
     let path = Path::new("my_module/data/test.xml");
-    let settings = LinterSettings::for_rules(rules);
+    let settings = settings_for_rules(rules);
     let index = LineIndex::from_source_text(source);
     lint_code_fields(path, None, source, &settings, flags::Noqa::Enabled)
         .iter()
@@ -551,7 +563,7 @@ fn lint_drops_fixes() {
 </odoo>
 "#;
     let path = Path::new("my_module/data/test.xml");
-    let settings = LinterSettings::for_rules([Rule::NoneComparison]);
+    let settings = settings_for_rules([Rule::NoneComparison]);
     let diagnostics = lint_code_fields(path, None, source, &settings, flags::Noqa::Enabled);
     assert_eq!(diagnostics.len(), 1);
     assert!(diagnostics[0].fix().is_none());
@@ -719,7 +731,7 @@ fn eval_context_names_by_version() {
 /// Lints `source` with `odoo-version` set to `version`, reporting undefined names only.
 fn lint_for_version(source: &str, version: (u16, u16)) -> String {
     let path = Path::new("my_module/data/test.xml");
-    let mut settings = LinterSettings::for_rules([Rule::UndefinedName]);
+    let mut settings = settings_for_rules([Rule::UndefinedName]);
     settings.odoo.odoo_version = Some(OdooVersion::new(version.0, version.1));
     let index = LineIndex::from_source_text(source);
     let mut diagnostics = lint_code_fields(path, None, source, &settings, flags::Noqa::Enabled);
@@ -895,7 +907,7 @@ fn extract_strips_like_python() {
 
 fn lint_odoo(source: &str, version: (u16, u16), rules: impl IntoIterator<Item = Rule>) -> String {
     let path = Path::new("my_module/data/test.xml");
-    let mut settings = LinterSettings::for_rules(rules);
+    let mut settings = settings_for_rules(rules);
     settings.odoo.odoo_version = Some(OdooVersion::new(version.0, version.1));
     let index = LineIndex::from_source_text(source);
     let mut diagnostics = lint_code_fields(path, None, source, &settings, flags::Noqa::Enabled);

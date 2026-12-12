@@ -1,6 +1,6 @@
 //! Generate Markdown documentation for applicable rules.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
@@ -11,12 +11,31 @@ use regex::{Captures, Regex};
 use ruff_linter::codes::{NoqaCode, RuleStatus};
 use strum::IntoEnumIterator;
 
-use ruff_linter::FixAvailability;
 use ruff_linter::registry::{Linter, Rule, RuleNamespace};
+use ruff_linter::{FixAvailability, RULE_NAME_REDIRECTS};
 use ruff_options_metadata::{OptionEntry, OptionsMetadata};
 use ruff_workspace::options::Options;
 
 use crate::ROOT_DIR;
+
+pub(crate) fn rule_redirects() -> BTreeMap<String, String> {
+    let mut redirects = BTreeMap::new();
+    for rule in Rule::iter() {
+        if let Some(code) = rule.noqa_code() {
+            let code = code.to_string();
+            let target = format!("rules/{}.md", rule.name());
+            redirects.insert(format!("rules/{code}.md"), target.clone());
+            redirects.insert(format!("rules/{}.md", code.to_ascii_lowercase()), target);
+        }
+    }
+    for &(old_name, rule) in RULE_NAME_REDIRECTS {
+        redirects.insert(
+            format!("rules/{old_name}.md"),
+            format!("rules/{}.md", rule.name()),
+        );
+    }
+    redirects
+}
 
 #[derive(clap::Args)]
 pub(crate) struct Args {
@@ -58,31 +77,30 @@ pub(crate) fn main(args: &Args) -> Result<()> {
             _ => UPSTREAM,
         };
 
-        if let Some(output) = generate_rule_doc(rule, repository) {
-            let filename = PathBuf::from(ROOT_DIR)
-                .join("docs")
-                .join("rules")
-                .join(&*rule.name())
-                .with_extension("md");
+        let output = generate_rule_doc(rule, repository);
+        let filename = PathBuf::from(ROOT_DIR)
+            .join("docs")
+            .join("rules")
+            .join(&*rule.name())
+            .with_extension("md");
 
-            if args.dry_run {
-                println!("{output}");
-            } else {
-                fs::create_dir_all("docs/rules")?;
-                fs::write(filename, output)?;
-            }
+        if args.dry_run {
+            println!("{output}");
+        } else {
+            fs::create_dir_all("docs/rules")?;
+            fs::write(filename, output)?;
         }
     }
     Ok(())
 }
 
-/// Render the Markdown page for `rule`, or `None` if the rule has no documentation.
+/// Render the Markdown page for `rule`.
 ///
 /// The page is written for a docs directory laid out like `docs/`: the links it emits
 /// assume sibling `rules.md`, `preview.md` and `settings.md` pages one level up from
 /// the rule page itself.
-pub(crate) fn generate_rule_doc(rule: Rule, repository: Repository) -> Option<String> {
-    let explanation = rule.explanation()?;
+pub(crate) fn generate_rule_doc(rule: Rule, repository: Repository) -> String {
+    let explanation = rule.explanation();
     let mut output = String::new();
 
     let _ = writeln!(&mut output, "# {}", rule.name_and_code());
@@ -113,19 +131,20 @@ pub(crate) fn generate_rule_doc(rule: Rule, repository: Repository) -> Option<St
             .collect::<String>(),
         code = rule
             .noqa_code()
-            .map(|code| format!("%20OR%20{code}"))
-            .unwrap_or_default(),
+            .map_or_default(|code| format!("%20OR%20{code}")),
     );
 
     let _ = writeln!(
         &mut output,
         r#"<small>
 {status_text} ·
+Category: [{category}](../rules.md?category={category}) ·
 <a href="https://github.com/{slug}/issues?q=sort%3Aupdated-desc%20is%3Aissue%20is%3Aopen%20{issue_search}" target="_blank">Related issues</a> ·
 <a href="https://github.com/{slug}/blob/main/{file}#L{line}" target="_blank">View source</a>
 </small>
 
 "#,
+        category = rule.category(),
         file = url::form_urlencoded::byte_serialize(rule.file().replace('\\', "/").as_bytes())
             .collect::<String>(),
         line = rule.line(),
@@ -196,7 +215,7 @@ pub(crate) fn generate_rule_doc(rule: Rule, repository: Repository) -> Option<St
 
     process_documentation(explanation.trim(), &mut output, rule.name().as_str());
 
-    Some(output)
+    output
 }
 
 fn process_documentation(documentation: &str, out: &mut String, rule_name: &str) {

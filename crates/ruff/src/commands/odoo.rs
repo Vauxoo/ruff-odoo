@@ -325,7 +325,7 @@ fn create_diagnostic(primary: InheritLocation, model: &str, locations: &str) -> 
     if let Some(code) = rule.noqa_code() {
         diagnostic.set_secondary_code(SecondaryCode::new(code.to_string()));
     }
-    diagnostic.set_documentation_url(rule.url());
+    diagnostic.set_documentation_url(Some(rule.url()));
     diagnostic
 }
 

@@ -1,7 +1,7 @@
 ---
 source: crates/ruff_linter/src/rules/odoo/mod.rs
 ---
-ODC8102 Missing required key "license" in manifest file
+ODC8102 Missing required key "author" in manifest file
  --> __manifest__.py:2:5
   |
 1 | {
@@ -11,7 +11,7 @@ ODC8102 Missing required key "license" in manifest file
 4 | }
   |
 
-ODC8102 Missing required key "author" in manifest file
+ODC8102 Missing required key "license" in manifest file
  --> __manifest__.py:2:5
   |
 1 | {
@@ -31,7 +31,7 @@ ODC8102 Missing required key "author" in manifest file
 9 | }
   |
 
-ODC8102 Missing required key "license" in manifest file
+ODC8102 Missing required key "author" in manifest file
   --> __manifest__.py:11:1
    |
  9 | }
@@ -42,7 +42,7 @@ ODC8102 Missing required key "license" in manifest file
 13 | }
    |
 
-ODC8102 Missing required key "author" in manifest file
+ODC8102 Missing required key "license" in manifest file
   --> __manifest__.py:11:1
    |
  9 | }

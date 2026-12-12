@@ -31,8 +31,8 @@ use quick_xml::{Reader, XmlVersion};
 use ruff_formatter::Printed;
 use ruff_formatter::printer::LineEnding;
 use ruff_linter::rules::odoo::settings::OdooVersion;
-use ruff_python_ast::PySourceType;
-use ruff_python_ast::comparable::ComparableModModule;
+use ruff_python_ast::comparable::ComparableMod;
+use ruff_python_ast::{self as ast, PySourceType};
 use ruff_python_formatter::format_module_source;
 use ruff_python_parser::parse_module;
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
@@ -332,8 +332,8 @@ pub(crate) fn extract_code_fields(source: &str) -> Vec<CodeField> {
         match event {
             Event::Start(start) => {
                 let frame = match stack.last() {
-                    _ if start.name().as_ref() == b"record" => Frame::Record(Record::new(&start)),
-                    Some(Frame::Record(_)) if start.name().as_ref() == b"field" => {
+                    _ if start.name().as_ref() == "record" => Frame::Record(Record::new(&start)),
+                    Some(Frame::Record(_)) if start.name().as_ref() == "field" => {
                         Frame::Field(Field::new(&start, after))
                     }
                     _ => Frame::Other,
@@ -382,7 +382,7 @@ pub(crate) fn extract_code_fields(source: &str) -> Vec<CodeField> {
             },
             Event::Empty(empty) => {
                 if let Some(Frame::Record(record)) = stack.last_mut()
-                    && empty.name().as_ref() == b"field"
+                    && empty.name().as_ref() == "field"
                 {
                     let field = Field::new(&empty, after);
                     if field.marks_ai_tool {
@@ -506,7 +506,11 @@ fn same_syntax_tree(left: &str, right: &str) -> bool {
     let (Ok(left), Ok(right)) = (parse_module(left), parse_module(right)) else {
         return false;
     };
-    ComparableModModule::from(left.syntax()) == ComparableModModule::from(right.syntax())
+    let (left, right) = (
+        ast::Mod::Module(left.into_syntax()),
+        ast::Mod::Module(right.into_syntax()),
+    );
+    ComparableMod::from(&left) == ComparableMod::from(&right)
 }
 
 /// Writes `code` back in the given encoding, or returns `None` if it cannot be.
