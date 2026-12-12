@@ -557,6 +557,11 @@ jobs:
     env:
       # Line-tables-only debug info: faster builds, backtraces still work.
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      # Vauxoo fork: the mdtests with external dependencies install django-stubs and the like
+      # into a virtual environment, which keeps the 2-core Windows runner of forks busy for
+      # more than three minutes (the nextest deadlock stop-gap kills them). They do not depend
+      # on the host platform and run in `cargo-test-linux`, so forks skip them here.
+      MDTEST_EXTERNAL: ${{ github.repository == 'astral-sh/ruff' && '1' || '0' }}
     steps:
       - if: runner.os == 'macOS'
         uses: astral-sh/github-actions/demudhra@15e091bd1372b02db0d7b8f163364ed58197bf15 # 2026.12.11.1
